@@ -22,8 +22,8 @@ npm run preview   # dist/ の中身を確認する
 | URL | ソース | メモ |
 |---|---|---|
 | `/` | `src/ioby-top/index.html`（`src/pages/index.astro` が読み込む） | トップ。デザイナーのモック（デザイン03）に岩渕さんの指示した修正を加えたもの。CSS・JS・画像は `public/assets/`、追加したスタイルは `public/assets/css/ioby.css` |
-| `/iobyclock/` | `src/iobyclock-lp/index.html`（`src/pages/iobyclock/index.astro` が読み込む） | iObY Clock の LP（下の「LP の直し方」） |
-| `/iobyclock/mobile/` | `src/iobyclock-mobile-lp/index.html`（`src/pages/iobyclock/mobile/index.astro` が読み込む） | iObY Clock の iPhone・Android 版の LP（下の「LP の直し方」） |
+| `/iobyclock/` | `src/iobyclock-lp/index.html`（`src/pages/iobyclock/index.astro` が読み込む） | iObY Clock の LP。Windows 版と iPhone・Android 版を 1 枚に並べて載せている（下の「LP の直し方」） |
+| `/iobyclock/mobile/` | `astro.config.mjs` の `redirects` | `/iobyclock/#phone`（iPhone・Android 版の使い方の節）へ転送。App Store Connect に登録しているので消さない |
 | `/iobyclock/privacy/` | `src/pages/iobyclock/privacy/index.astro` | プライバシーポリシー（日本語・英語） |
 | `/tokushoho/` | `src/pages/tokushoho/index.astro` | 特定商取引法に基づく表記 |
 | `/privacy/` | `src/pages/privacy/index.astro` | サイト全体（お問い合わせ）のプライバシーポリシー。会社のサイトのポリシー（dorsalia-website）をもとにしている |
@@ -44,11 +44,11 @@ LP は、デザイナー（大山滉大さん）の HTML をもとに、岩渕�
 - Microsoft Store の URL が決まったら `src/data/site.ts` の `iobyclock.storeUrl` に入れると、ボタンがリンクになり「近日公開」の表示が消えます
 - 画像・動画・書体は `public/iobyclock/` にあります
 
-スマホ版の LP（`/iobyclock/mobile/`）も同じ作りで、中身は `src/iobyclock-mobile-lp/index.html` を直接直します（置き換えは `src/pages/iobyclock/mobile/index.astro`）。画像・動画・書体は Windows 版と同じ `public/iobyclock/` のものを使います。
+Windows 版と iPhone・Android 版は 1 枚にまとめてあり、どの端末でも同じ内容が出ます。共通の節は 1 回だけ書き、版で違うところは両方を並べます（使い方の節は `#desk`（Windows）と `#phone`（iPhone・Android）、購入の節はストアごとのボタン、動作環境は版ごとの列、FAQ は「Windows 版：」「iPhone・Android 版：」で書き分け）。
 
-- ストアのボタンは `%%IOS_URL%%`（App Store）・`%%ANDROID_URL%%`（Google Play）・`%%STORE_ANY%%`（ヘッダーと冒頭の「無償版をダウンロード」。どちらかが公開されたら比較表の下のボタンへ移る）
-- 「近日公開」の囲みは 5 種類: `<!--soon-->`（両方とも未公開のあいだ）、`<!--soon-ios-->`・`<!--soon-android-->`（そのストアが未公開のあいだ）、`<!--soon-ios-only-->`・`<!--soon-android-only-->`（そのストアだけが未公開のあいだ）
-- `src/data/site.ts` の `iobyclock.iosUrl`・`iobyclock.androidUrl` に掲載ページの URL を入れると、そのストアのボタンがリンクになり、そのストアの「近日公開」が消えます。どちらか 1 つでも入ると、ページの noindex と「App Store・Google Play で近日公開」の表示が消えます
+- ストアの目印: `%%STORE_URL%%`（Microsoft Store）・`%%IOS_URL%%`（App Store）・`%%ANDROID_URL%%`（Google Play）。ヘッダーと冒頭の「無償版をダウンロード」は、両方のストアのボタンが並ぶ購入の節（`#compare`）へ飛ぶ
+- 「近日公開」の囲みは 6 種類: `<!--soon-windows-->`（Microsoft Store が未公開のあいだ）、`<!--soon-mobile-->`（App Store・Google Play の両方とも未公開のあいだ）、`<!--soon-ios-->`・`<!--soon-android-->`（そのストアが未公開のあいだ）、`<!--soon-ios-only-->`・`<!--soon-android-only-->`（そのストアだけが未公開のあいだ）
+- `src/data/site.ts` の `iobyclock.iosUrl`・`iobyclock.androidUrl` に掲載ページの URL を入れると、そのストアのボタンがリンクになり、そのストアの「近日公開」が消えます
 
 ## 守ってほしいこと
 

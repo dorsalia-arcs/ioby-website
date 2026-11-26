@@ -1,25 +1,41 @@
 ---
 // /iobyclock/ is the designer's LP (with the owner's edits) in src/iobyclock-lp/index.html. Edit that file directly.
-// Here only the %%NAME%% markers and the <!--soon--> blocks are resolved from site.ts.
+// It shows the Windows and the iPhone・Android versions side by side (store buttons, specs, FAQ).
+// Here only the %%NAME%% markers and the <!--soon…--> blocks are resolved from site.ts.
 import lp from '../../iobyclock-lp/index.html?raw';
 import { company, contact, paths, iobyclock } from '../../data/site';
 
-const storeUrl = iobyclock.storeUrl;
-const html = lp
-  .replaceAll(
-    'href="%%STORE_URL%%"',
-    // Before the listing is public the buttons have no href, so they cannot be followed
-    storeUrl ? `href="${storeUrl}"` : 'aria-disabled="true" title="Microsoft Store で近日公開"',
-  )
-  .replace(/<!--soon-->([\s\S]*?)<!--\/soon-->/g, storeUrl ? '' : '$1')
-  .replaceAll('%%IOBYCLOCK_MOBILE%%', paths.iobyclockMobile)
+const { storeUrl, iosUrl, androidUrl } = iobyclock;
+const anyMobileUrl = iosUrl || androidUrl;
+// Before a listing is public its buttons have no href, so they cannot be followed
+const storeHref = (url: string | null, store: string) =>
+  url ? `href="${url}"` : `aria-disabled="true" title="${store} で近日公開"`;
+// <!--soon-windows--> shows while Microsoft Store is not public, <!--soon-mobile--> while neither
+// App Store nor Google Play is, <!--soon-ios--> while App Store is not,
+// <!--soon-ios-only--> while App Store is not but Google Play is (and the same for android)
+const soon = (tag: string, show: boolean) => (s: string) =>
+  s.replace(new RegExp(`<!--${tag}-->([\\s\\S]*?)<!--\\/${tag}-->`, 'g'), show ? '$1' : '');
+
+const blocks = [
+  soon('soon-windows', !storeUrl),
+  soon('soon-ios-only', !iosUrl && !!androidUrl),
+  soon('soon-android-only', !androidUrl && !!iosUrl),
+  soon('soon-ios', !iosUrl),
+  soon('soon-android', !androidUrl),
+  soon('soon-mobile', !anyMobileUrl),
+];
+const html = blocks
+  .reduce((s, f) => f(s), lp)
+  .replaceAll('href="%%STORE_URL%%"', storeHref(storeUrl, 'Microsoft Store'))
+  .replaceAll('href="%%IOS_URL%%"', storeHref(iosUrl, 'App Store'))
+  .replaceAll('href="%%ANDROID_URL%%"', storeHref(androidUrl, 'Google Play'))
   .replaceAll('%%PRIVACY%%', paths.iobyclockPrivacy)
   .replaceAll('%%TOKUSHOHO%%', paths.tokushoho)
   .replaceAll('%%FONT_LICENSE%%', paths.iobyclockFontLicense)
   .replaceAll('%%SUPPORT_EMAIL%%', contact.supportEmail)
   .replaceAll('%%COMPANY%%', company.nameJa);
 
-const left = html.match(/%%[A-Z_]+%%/);
+const left = html.match(/%%[A-Z_]+%%|<!--\/?soon[a-z-]*-->/);
 if (left) throw new Error(`Unresolved marker in iObY Clock LP: ${left[0]}`);
 ---
 <Fragment set:html={html} />

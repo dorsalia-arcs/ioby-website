@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="iObY Clock — Windows用のデスクトップ時計。無償版は4テーマ4書体、有償版は9テーマ9書体の81通り。オフラインで動きます。">
+<meta name="description" content="iObY Clock — Windows用のデスクトップ時計と、スマホを横にして使う時計アプリ（iPhone・Android）。無償版は4テーマ4書体、有償版は9テーマ9書体の81通り。">
 <title>iObY Clock</title>
+<link rel="icon" href="data:,">
 <style>
 :root{
   color-scheme: dark;
@@ -119,15 +120,17 @@ section[id], footer[id]{ scroll-margin-top:76px; }
 #reel-combo .eyebrow{ --em:18.00; }
 #scene-wall .eyebrow{ --em:14.66; }
 #desk .eyebrow{ --em:14.80; }
+#phone .eyebrow{ --em:14.93; }
 #compare .eyebrow{ --em:9.88; }
 #compare .cmp__price .eyebrow{ --em:4.56; }
-#cover .cover__eyebrow{ --em:21.05; }
+#cover .cover__eyebrow{ --em:25.67; }
 #cover .reel__label{ --em:15.49; }
 
 #reel-combo .display{ --em:11.02; }
 #scene-wall .display{ --em:10.96; }
 #desk .display{ --em:16.64; }
 #desk .desk__t{ --em:15.49; }
+#phone .display{ --em:12.31; }
 #compare .display{ --em:6.57; }
 
 .pill{
@@ -585,6 +588,30 @@ section[id], footer[id]{ scroll-margin-top:76px; }
 .desk__row span{ display:block; margin-top:.25rem; color:var(--dim); font-size:var(--fs-base); }
 .desk__note{ margin-top:1.8rem; font-size:var(--fs-sm); color:var(--faint); }
 
+.phone{ container-type:inline-size; width:min(760px, 100%); margin-inline:auto; }
+.phone__body{
+  padding:2.4cqw; border-radius:6.4cqw;
+  background:linear-gradient(145deg,#2a2a33 0%,#121217 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16), 0 30px 70px rgba(8,7,15,.7);
+}
+.phone__screen{
+  position:relative; display:grid; place-items:center; overflow:hidden;
+  aspect-ratio:19.5 / 9; border-radius:4cqw;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.6);
+}
+.phone__wall{ position:absolute; inset:0; background-size:cover; background-position:center; }
+.phone__scrim{ position:absolute; inset:0; background:rgba(8,7,15,.30); }
+/* The app is full screen: the clock window fills the screen and lets the wallpaper show through (50%), as in the app */
+.phone__clock{
+  position:absolute; inset:1.2cqw; z-index:1;
+  background:color-mix(in srgb, var(--ck-win) 50%, transparent);
+  box-shadow:inset 0 0 0 calc(.55 * var(--ck-vmin)) color-mix(in srgb, var(--ck-win) 50%, transparent),
+             inset 0 0 0 calc(1.0 * var(--ck-vmin)) var(--ck-bd);
+}
+.phone__clock .ck__memo{ min-height:0; }
+.phone__note{ margin-top:1.8rem; font-size:var(--fs-sm); color:var(--faint); text-align:center; }
+
+
 
 .cmp{ max-width:58rem; margin:0 auto; }
 .cmp__table{ width:100%; border-collapse:collapse; table-layout:fixed; }
@@ -719,6 +746,72 @@ a.lnk:not([href]){ border-bottom:0; }
 
 .mono__logo{ display:block; height:36px; width:auto; }
 
+.cmp__os{ margin-top:2rem; font-size:var(--fs-sm); font-weight:700; letter-spacing:.14em; line-height:1.6; color:var(--fg); }
+.cmp__price + .cmp__os{ margin-top:0; }
+
+/* ===== スマホ表示の改善 2026-11（719px 以下だけ） ===== */
+@media(max-width:719px){
+  :root{ --fs-sm:.875rem; --sec-pad:3.5rem; }
+  .foot__base{ font-size:var(--fs-sm); }
+  .cmp__v::before{ font-size:var(--fs-sm); }
+
+  .mast{ padding-block:.5rem; }
+  .mast .mono{ display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; }
+  .mast .pill--sm{ min-height:44px; padding:.5rem 1rem; font-size:var(--fs-sm); }
+
+  .cover__sub{
+    display:inline-flex; align-items:center; min-height:44px; padding-bottom:0;
+    border-bottom:0; text-decoration:underline; text-underline-offset:.4em;
+    text-decoration-color:rgba(255,255,255,.35); text-decoration-thickness:1px;
+  }
+  .cover__sub:hover{ text-decoration-color:var(--pink); }
+
+  #compare .cmp__table tr{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:1rem; margin-bottom:.75rem; }
+  #compare .cmp__k{ grid-column:1 / -1; }
+  #compare .cmp__v{ padding-top:.55rem; }
+
+  #spec .cmp__table{ border-top:1px solid var(--line2); }
+  #spec .cmp__table tr{
+    display:grid; grid-template-columns:6.5em minmax(0,1fr); column-gap:1rem;
+    margin:0; padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none;
+  }
+  #spec .cmp__k{ padding:.9rem 0; border-bottom:0; grid-row:span 2; }
+  #spec .cmp__v{ padding:.9rem 0; }
+  #spec .cmp__v + .cmp__v{ padding-top:0; }
+  #spec .cmp__v[data-label]::before{ content:attr(data-label) "："; }
+  #spec .cmp__v:empty{ display:none; }
+  #spec a.lnk[href]{
+    display:inline-flex; align-items:center; min-height:44px;
+    border-bottom:0; text-decoration:underline; text-underline-offset:.3em; text-decoration-color:var(--line2);
+  }
+
+  .foot__links{ display:flex; flex-wrap:wrap; justify-content:center; column-gap:.25rem; }
+  .foot__links a{ display:inline-flex; align-items:center; min-height:44px; padding-inline:.5em; margin-inline:0; white-space:nowrap; }
+
+  .scene{ min-height:auto; }
+
+  .lead, .cmp__note, .faq__a{ word-break:auto-phrase; }
+
+  #phone .wrap{ padding-inline:12px; }
+
+  .reel__orb{ transform:translate(-100%,-50%); }
+}
+@media(max-width:719px) and (max-height:740px){
+  .cover__os{ font-size:var(--fs-sm); }
+  .reel--cover .reel__stage{ align-content:start; padding-top:calc(61px + .75rem); padding-bottom:0; }
+  .reel--cover .reel__char{ height:clamp(130px,24vh,280px); }
+  .cover__cue{ margin-top:.8rem; }
+}
+@media(max-width:599px){
+  .wall__stage{ aspect-ratio:4/3; }
+}
+@media(max-width:369px){
+  #compare .cmp__table tr{ padding-inline:.75rem; column-gap:.5rem; }
+}
+@media(min-width:421px) and (max-width:719px) and (min-height:881px){
+  .reel--cover .reel__char{ height:clamp(190px,34vh,420px); }
+}
+
 </style>
 </head>
 <body>
@@ -751,7 +844,7 @@ a.lnk:not([href]){ border-bottom:0; }
   <span class="mast__now" id="stripNow">--:--:--</span>
   <span class="mast__sp"></span>
   <a class="mast__price" href="#compare">有償版 <b>￥330</b></a>
-  <a class="pill pill--sm" href="%%STORE_URL%%">無償版をダウンロード</a>
+  <a class="pill pill--sm" href="#compare">無償版をダウンロード</a>
 </header>
 
 <main>
@@ -798,14 +891,14 @@ a.lnk:not([href]){ border-bottom:0; }
 
       <div class="reel__copy">
         <div class="cover__in" id="heroCopy">
-          <p class="cover__eyebrow">Windows Desktop Clock</p>
+          <p class="cover__eyebrow">Desktop &amp; Smartphone Clock</p>
           <h1 class="cover__word">iObY Clock</h1>
           <p class="cover__tag">9つのテーマと9つの書体。<br>81とおりの見た目から、その日の気分で選ぶ。</p>
           <div class="cover__ctas">
-            <a class="pill pill--lg" href="%%STORE_URL%%">無償版をダウンロード</a>
+            <a class="pill pill--lg" href="#compare">無償版をダウンロード</a>
             <a class="cover__sub" href="#compare">有償版 <b>￥330</b></a>
           </div>
-          <p class="cover__os"><!--soon--><span class="soon">Microsoft Store で近日公開</span><!--/soon-->Windows 11（64bit）</p>
+          <p class="cover__os"><!--soon-windows--><span class="soon">Microsoft Store で近日公開</span><!--/soon-windows--><!--soon-mobile--><span class="soon">App Store・Google Play で近日公開</span><!--/soon-mobile-->Windows 11（64bit）／iPhone・Android</p>
           <div class="cover__cue" id="dayCue" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </div>
@@ -871,7 +964,7 @@ a.lnk:not([href]){ border-bottom:0; }
     <div class="scene__head">
       <p class="eyebrow">Your Own World</p>
       <h2 class="display">背景は、あなたの世界</h2>
-      <p class="lead">お気に入りの写真や動画を時計の背景に。フォルダを選べば、その中身を順に映すこともできます。png／jpg／gif、mp4 などの形式に対応しています。</p>
+      <p class="lead">お気に入りの写真や動画を時計の背景に。有償版なら、フォルダ（Windows）や、いくつも選んだ写真・動画（iPhone・Android）を順に映すこともできます。png／jpg／gif、mp4 などの形式に対応しています。</p>
     </div>
   <figure class="wall__stage" id="wallStage" aria-label="背景の見本。写真4枚と動画4本が交互に切り替わります">
 
@@ -982,6 +1075,35 @@ a.lnk:not([href]){ border-bottom:0; }
   </div>
 </section>
 
+<section class="flat flat--dark" id="phone">
+  <div class="wrap">
+    <div class="flat__head">
+      <p class="eyebrow">Turn It Sideways</p>
+      <h2 class="display">スマホを横にして使います</h2>
+    </div>
+
+    <figure class="phone" role="img" aria-label="スマホを横向きにして iObY Clock を表示したイメージ">
+      <div class="phone__body" aria-hidden="true">
+        <div class="phone__screen" aria-hidden="true">
+          <div class="phone__wall ph-night" aria-hidden="true"></div>
+          <div class="phone__scrim" aria-hidden="true"></div>
+          <div class="ck phone__clock is-memo" id="phoneClock" data-font="dot" aria-hidden="true">
+            <div class="ck__area">
+              <div class="ck__content">
+                <div class="ck__date" id="phoneDate"></div>
+                <div class="ck__time" id="phoneT"></div>
+                <div class="ck__cur" aria-hidden="true">&#9660;</div>
+              </div>
+            </div>
+            <div class="ck__memo" aria-hidden="true">17:30 うちあわせ<br>ぎゅうにゅう かう</div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <p class="phone__note">※ 画像はイメージです。</p>
+  </div>
+</section>
+
 <section class="flat" id="compare">
   <div class="wrap">
     <div class="flat__head">
@@ -1032,9 +1154,17 @@ a.lnk:not([href]){ border-bottom:0; }
           </tr>
 
           <tr>
-            <th class="cmp__k" scope="row">フォルダを選んで映す（スライドショー）</th>
+            <th class="cmp__k" scope="row">フォルダを選んで映す（スライドショー）<span class="cmp__note">Windows</span></th>
             <td class="cmp__v" data-label="無償版"><span class="cmp__mk cmp__mk--n" aria-hidden="true">×</span>使えません</td>
             <td class="cmp__v cmp__v--paid" data-label="有償版"><span class="cmp__mk cmp__mk--y" aria-hidden="true">○</span>使えます</td>
+          </tr>
+          <tr>
+            <th class="cmp__k" scope="row">写真をいくつも選んで順に映す（スライドショー）<span class="cmp__note">iPhone・Android</span></th>
+            <td class="cmp__v" data-label="無償版"><span class="cmp__mk cmp__mk--n" aria-hidden="true">×</span>使えません</td>
+            <td class="cmp__v cmp__v--paid" data-label="有償版">
+              <span class="cmp__mk cmp__mk--y" aria-hidden="true">○</span>使えます
+              <span class="cmp__note">50件まで</span>
+            </td>
           </tr>
 
           <tr>
@@ -1054,11 +1184,18 @@ a.lnk:not([href]){ border-bottom:0; }
           <p class="eyebrow">Price</p>
           <div class="cmp__pv"><b>￥330</b></div>
         </div>
+        <p class="cmp__os">Windows</p>
         <div class="cmp__ctas">
           <a class="pill pill--lg" href="%%STORE_URL%%">無償版をダウンロード</a>
           <a class="pill pill--lg pill--ghost" href="%%STORE_URL%%">有償版を購入</a>
         </div>
-        <!--soon--><p class="cmp__fine">Microsoft Store で近日公開</p><!--/soon-->
+        <!--soon-windows--><p class="cmp__fine">Microsoft Store で近日公開</p><!--/soon-windows-->
+        <p class="cmp__os">iPhone・Android</p>
+        <div class="cmp__ctas">
+          <a class="pill pill--lg" href="%%IOS_URL%%">App Store<!--soon-ios-->（近日公開）<!--/soon-ios--></a>
+          <a class="pill pill--lg pill--ghost" href="%%ANDROID_URL%%">Google Play<!--soon-android-->（近日公開）<!--/soon-android--></a>
+        </div>
+        <!--soon-mobile--><p class="cmp__fine">App Store・Google Play で近日公開</p><!--/soon-mobile-->
       </div>
     </div>
   </div>
@@ -1074,27 +1211,46 @@ a.lnk:not([href]){ border-bottom:0; }
     <div class="cmp spec">
       <table class="cmp__table">
         <caption class="cmp__cap">動作環境と入手方法</caption>
-        <colgroup><col class="spec__k"><col></colgroup>
+        <colgroup><col class="spec__k"><col><col></colgroup>
+        <thead>
+          <tr>
+            <td class="cmp__h"></td>
+            <th class="cmp__h" scope="col">Windows</th>
+            <th class="cmp__h" scope="col">iPhone・Android</th>
+          </tr>
+        </thead>
         <tbody>
           <tr>
             <th class="cmp__k" scope="row">対応 OS</th>
-            <td class="cmp__v">Windows 11（64bit）</td>
+            <td class="cmp__v" data-label="Windows">Windows 11（64bit）</td>
+            <td class="cmp__v" data-label="iPhone・Android">iPhone・Android
+              <span class="cmp__note">対応するバージョンは準備中です</span>
+            </td>
           </tr>
           <tr>
             <th class="cmp__k" scope="row">入手方法</th>
-            <td class="cmp__v"><a class="lnk" href="%%STORE_URL%%">Microsoft Store</a><!--soon-->（近日公開）<!--/soon--></td>
+            <td class="cmp__v" data-label="Windows"><a class="lnk" href="%%STORE_URL%%">Microsoft Store</a><!--soon-windows-->（近日公開）<!--/soon-windows--></td>
+            <td class="cmp__v" data-label="iPhone・Android"><a class="lnk" href="%%IOS_URL%%">App Store</a><!--soon-ios-only-->（近日公開）<!--/soon-ios-only-->・<a class="lnk" href="%%ANDROID_URL%%">Google Play</a><!--soon-mobile-->（近日公開）<!--/soon-mobile--><!--soon-android-only-->（近日公開）<!--/soon-android-only--></td>
           </tr>
           <tr>
             <th class="cmp__k" scope="row">価格</th>
-            <td class="cmp__v">
+            <td class="cmp__v" colspan="2">
               <span class="cmp__n">無償版 0円／有償版 ￥330</span>
               <span class="cmp__note">有償版はアプリ内で購入します</span>
             </td>
           </tr>
           <tr>
-            <th class="cmp__k" scope="row">通信</th>
-            <td class="cmp__v">通信しません。個人情報を集めません。
+            <th class="cmp__k" scope="row">通信・個人情報</th>
+            <td class="cmp__v" data-label="Windows">通信しません。個人情報を集めません。
               <span class="cmp__note"><a class="lnk" href="%%PRIVACY%%">プライバシーポリシー</a></span>
+            </td>
+            <td class="cmp__v" data-label="iPhone・Android"><a class="lnk" href="%%PRIVACY%%">プライバシーポリシー</a>をご覧ください</td>
+          </tr>
+          <tr>
+            <th class="cmp__k" scope="row">販売者</th>
+            <td class="cmp__v" data-label="Windows"></td>
+            <td class="cmp__v" data-label="iPhone・Android">%%COMPANY%%
+              <span class="cmp__note"><a class="lnk" href="%%TOKUSHOHO%%">特定商取引法に基づく表記</a></span>
             </td>
           </tr>
         </tbody>
@@ -1113,7 +1269,7 @@ a.lnk:not([href]){ border-bottom:0; }
     <div class="faq">
       <details class="faq__q">
         <summary>無償版と有償版は、どう違いますか？</summary>
-        <p class="faq__a">選べるテーマと書体の数、フォルダを選んで映すスライドショー、動画のくりかえし再生が違います。くわしくは<a class="lnk" href="#compare">比較表</a>をご覧ください。アラームやメモなど、表にない機能はどちらの版でも使えます。</p>
+        <p class="faq__a">選べるテーマと書体の数、スライドショー（Windows 版はフォルダを選んで映す、iPhone・Android 版は写真をいくつも選んで順に映す）、動画のくりかえし再生が違います。くわしくは<a class="lnk" href="#compare">比較表</a>をご覧ください。アラームやメモなど、表にない機能はどちらの版でも使えます。</p>
       </details>
       <details class="faq__q">
         <summary>有償版にするとき、アプリを入れ直す必要はありますか？</summary>
@@ -1121,15 +1277,23 @@ a.lnk:not([href]){ border-bottom:0; }
       </details>
       <details class="faq__q">
         <summary>個人情報は集めていますか？</summary>
-        <p class="faq__a">iObY Clock は通信を行わず、個人情報を収集・送信しません。購入とライセンスの確認は Microsoft Store が行います。くわしくは<a class="lnk" href="%%PRIVACY%%">プライバシーポリシー</a>をご覧ください。</p>
+        <p class="faq__a">Windows 版：iObY Clock は通信を行わず、個人情報を収集・送信しません。購入とライセンスの確認は Microsoft Store が行います。<br>iPhone・Android 版：購入とライセンスの確認は App Store または Google Play が行います。<br>くわしくは<a class="lnk" href="%%PRIVACY%%">プライバシーポリシー</a>をご覧ください。</p>
       </details>
       <details class="faq__q">
         <summary>返金はできますか？</summary>
-        <p class="faq__a">デジタル商品の性質上、購入後の返品はお受けしていません。返金は Microsoft Store の返金手続き・規定に従います。くわしくは<a class="lnk" href="%%TOKUSHOHO%%">特定商取引法に基づく表記</a>をご覧ください。</p>
+        <p class="faq__a">デジタル商品の性質上、購入後の返品はお受けしていません。返金は、購入したストア（Microsoft Store、App Store、Google Play）の返金手続き・規定に従います。くわしくは<a class="lnk" href="%%TOKUSHOHO%%">特定商取引法に基づく表記</a>をご覧ください。</p>
       </details>
       <details class="faq__q">
         <summary>Mac やスマートフォンでも使えますか？</summary>
-        <p class="faq__a">Mac 版はありません。iPhone・Android 版は<a class="lnk" href="%%IOBYCLOCK_MOBILE%%">スマホ版のページ</a>をご覧ください（購入はストアごとのため、別途ご購入が必要です）。</p>
+        <p class="faq__a">Mac 版はありません。iPhone・Android 版は<a class="lnk" href="#phone">スマホ版の説明</a>をご覧ください（購入はストアごとのため、別途ご購入が必要です）。</p>
+      </details>
+      <details class="faq__q">
+        <summary>スマホを縦にしても使えますか？</summary>
+        <p class="faq__a">スマホを横にして使う専用です。縦向きには対応していません。</p>
+      </details>
+      <details class="faq__q">
+        <summary>パソコンでも使えますか？</summary>
+        <p class="faq__a">Windows 版があります。くわしくは<a class="lnk" href="#desk">Windows 版の説明</a>をご覧ください。購入はストアごとのため、Windows 版をお持ちでも、iPhone・Android 版は別途ご購入が必要です。</p>
       </details>
       <details class="faq__q">
         <summary>問い合わせ先を教えてください</summary>
@@ -1146,6 +1310,7 @@ a.lnk:not([href]){ border-bottom:0; }
     <p class="foot__base foot__links"><a href="%%PRIVACY%%">プライバシーポリシー</a><a href="%%TOKUSHOHO%%">特定商取引法に基づく表記</a><a href="mailto:%%SUPPORT_EMAIL%%">お問い合わせ</a><a href="%%FONT_LICENSE%%">書体のライセンス</a></p>
     <p class="foot__base">
       Windows は Microsoft Corporation の登録商標です。
+      iPhone は、米国その他の国で登録された Apple Inc. の商標です。iPhone の商標は、アイホン株式会社のライセンスに基づき使用されています。App Store は Apple Inc. のサービスマークです。Android、Google Play は Google LLC の商標です。
     </p>
   </div>
 </footer>
@@ -1284,9 +1449,13 @@ a.lnk:not([href]){ border-bottom:0; }
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     let si = 0, inView = true, seen = false, pauseTimer = 0;
     const videoAt = i => layers[i].querySelector("video");
+    const LITE = window.matchMedia("(max-width: 719px)").matches;
+    const KEEP = 1;
+    const still = i => LITE && i !== KEEP && !!videoAt(i);
+    if (LITE) layers.forEach((l, i) => { if (still(i)) l.classList.remove("is-motion"); });
     const prime = i => {
       const v = videoAt(i);
-      if (!v || v.src || calm.matches || !seen) return;
+      if (!v || v.src || still(i) || calm.matches || !seen) return;
       v.src = v.dataset.src;
       v.load();
     };
@@ -1306,7 +1475,7 @@ a.lnk:not([href]){ border-bottom:0; }
       if (leaving){
         pauseTimer = setTimeout(() => leaving.pause(), 600);
       }
-      if (now){
+      if (now && !still(si)){
         clearTimeout(pauseTimer);
         now.currentTime = 0;
         if (inView) playVideo(now);
@@ -1323,7 +1492,7 @@ a.lnk:not([href]){ border-bottom:0; }
           seen = true;
           prime(si);
           prime((si + 1) % layers.length);
-          playVideo(videoAt(si));
+          if (!still(si)) playVideo(videoAt(si));
         } else {
           const v = videoAt(si);
           if (v) v.pause();
@@ -1553,6 +1722,7 @@ a.lnk:not([href]){ border-bottom:0; }
         FONTS.forEach(f => { METRICS[f.key] = measureFont(f.key); });
         paintComboTime();
         if (typeof tickDesk === "function") tickDesk();
+        if (typeof tickPhone === "function") tickPhone();
         fitAllClocks();
       });
     }
@@ -1635,6 +1805,26 @@ a.lnk:not([href]){ border-bottom:0; }
     else window.addEventListener("resize", fitScreen);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitScreen);
   }
+
+  const phoneClock = document.getElementById("phoneClock");
+  if (phoneClock){
+    const phoneT = document.getElementById("phoneT");
+    const phoneDate = document.getElementById("phoneDate");
+    const T = THEMES[5], F = FONTS[0];
+    phoneClock.style.setProperty("--ck-win", T.win);
+    phoneClock.style.setProperty("--ck-bd", T.bd);
+    phoneClock.style.setProperty("--ck-fg", T.fg);
+    phoneClock.style.setProperty("--ck-acc", T.acc);
+    phoneClock.style.setProperty("--ck-jp", fam(F.key));
+    phoneClock.style.setProperty("--ck-num", fam(F.key));
+    window.tickPhone = () => {
+      const d = new Date();
+      paintTime(phoneT, F.key, d, true);
+      phoneDate.textContent = dateJa(d);
+    };
+    tickPhone(); fitClock(phoneClock); setInterval(tickPhone, 1000);
+  }
+
 
   if ("ResizeObserver" in window){
     const ro = new ResizeObserver(() => fitAllClocks());

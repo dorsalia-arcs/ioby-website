@@ -9,5 +9,7 @@ export default defineConfig({
   redirects: {
     '/tkclock': '/iobyclock/',
     '/tkclock/privacy': '/iobyclock/privacy/',
+    // Registered in App Store Connect (support / marketing URL). Lands on the iPhone・Android section.
+    '/iobyclock/mobile': '/iobyclock/#phone',
   },
 });
