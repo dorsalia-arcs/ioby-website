@@ -1,7 +1,7 @@
 ---
 // /iobyclock/ is the designer's LP (with the owner's edits) in src/iobyclock-lp/index.html. Edit that file directly.
 // It shows the Windows and the iPhone・Android versions side by side (store buttons, specs, FAQ).
-// Here only the %%NAME%% markers and the <!--soon…--> blocks are resolved from site.ts.
+// Here only the %%NAME%% markers and the <!--soon…--> / <!--has…--> blocks are resolved from site.ts.
 import lp from '../../iobyclock-lp/index.html?raw';
 import { company, contact, paths, iobyclock } from '../../data/site';
 
@@ -12,7 +12,8 @@ const storeHref = (url: string | null, store: string) =>
   url ? `href="${url}"` : `aria-disabled="true" title="${store} で近日公開"`;
 // <!--soon-windows--> shows while Microsoft Store is not public, <!--soon-mobile--> while neither
 // App Store nor Google Play is, <!--soon-ios--> while App Store is not,
-// <!--soon-ios-only--> while App Store is not but Google Play is (and the same for android)
+// <!--soon-ios-only--> while App Store is not but Google Play is (and the same for android).
+// <!--has-windows/ios/android--> wrap the hero store badges, which are left out until that listing is public.
 const soon = (tag: string, show: boolean) => (s: string) =>
   s.replace(new RegExp(`<!--${tag}-->([\\s\\S]*?)<!--\\/${tag}-->`, 'g'), show ? '$1' : '');
 
@@ -23,6 +24,9 @@ const blocks = [
   soon('soon-ios', !iosUrl),
   soon('soon-android', !androidUrl),
   soon('soon-mobile', !anyMobileUrl),
+  soon('has-windows', !!storeUrl),
+  soon('has-ios', !!iosUrl),
+  soon('has-android', !!androidUrl),
 ];
 const html = blocks
   .reduce((s, f) => f(s), lp)
@@ -35,7 +39,7 @@ const html = blocks
   .replaceAll('%%SUPPORT_EMAIL%%', contact.supportEmail)
   .replaceAll('%%COMPANY%%', company.nameJa);
 
-const left = html.match(/%%[A-Z_]+%%|<!--\/?soon[a-z-]*-->/);
+const left = html.match(/%%[A-Z_]+%%|<!--\/?(?:soon|has)[a-z-]*-->/);
 if (left) throw new Error(`Unresolved marker in iObY Clock LP: ${left[0]}`);
 ---
 <Fragment set:html={html} />

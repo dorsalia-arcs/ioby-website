@@ -119,7 +119,7 @@ section[id], footer[id]{ scroll-margin-top:76px; }
 
 #reel-combo .eyebrow{ --em:18.00; }
 #scene-wall .eyebrow{ --em:14.66; }
-#desk .eyebrow{ --em:14.80; }
+#desk .eyebrow{ --em:17.22; }
 #phone .eyebrow{ --em:14.93; }
 #compare .eyebrow{ --em:9.88; }
 #compare .cmp__price .eyebrow{ --em:4.56; }
@@ -128,7 +128,7 @@ section[id], footer[id]{ scroll-margin-top:76px; }
 
 #reel-combo .display{ --em:11.02; }
 #scene-wall .display{ --em:10.96; }
-#desk .display{ --em:16.64; }
+#desk .display{ --em:10.26; }
 #desk .desk__t{ --em:15.49; }
 #phone .display{ --em:12.31; }
 #compare .display{ --em:6.57; }
@@ -212,6 +212,22 @@ section[id], footer[id]{ scroll-margin-top:76px; }
 }
 .cover__sub:hover{ color:var(--pink); border-color:var(--pink); }
 .cover__sub b{ font-weight:700; }
+/* Store badges are the official artwork, unmodified. All badges share one visible height (Apple: 40px or more on screen,
+   Google: 28px or more and not smaller than the others), with a quarter of that height as clear space around each. */
+/* The badges flow in .cover__ctas itself (display:contents), so the paid-version link stays on the badge row
+   and the gaps of .cover__ctas (wider than a quarter of the badge height) separate them */
+.badges{ --badge-h:48px; display:contents; }
+.badge{ display:block; line-height:0; }
+.badge img{ display:block; width:auto; height:var(--badge-h); }
+/* The Google Play PNG (646x250) has transparent margins above and below the 192px-tall badge */
+.badge--gp img{ height:calc(var(--badge-h) * 250 / 192); margin-block:calc(var(--badge-h) * -29 / 192); }
+/* The "coming soon" text sits on its own line below the badges */
+.badges__soon{
+  flex-basis:100%; order:1; text-align:center;
+  font-size:var(--fs-sm); letter-spacing:.12em;
+  color:rgba(255,255,255,.82); text-shadow:0 1px 12px rgba(8,7,15,.8);
+}
+@media(max-width:719px){ .badges{ --badge-h:44px; } }
 @media(max-width:400px){
   .cover__ctas .pill--lg{ padding-inline:1.8rem; font-size:1rem; }
 }
@@ -449,6 +465,8 @@ section[id], footer[id]{ scroll-margin-top:76px; }
 .flat__head .display{ margin-top:1.1rem; }
 .flat__head .lead{ margin-top:1.5rem; }
 
+/* Keep the text column above the photo's shadow (it darkened the heading on narrow screens) */
+.desk > div{ position:relative; }
 .desk{ display:grid; gap:clamp(2rem,4vw,3.5rem); grid-template-columns:1fr; align-items:center; }
 @media(min-width:960px){ .desk{ grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); } }
 
@@ -611,6 +629,18 @@ section[id], footer[id]{ scroll-margin-top:76px; }
 .phone__clock .ck__memo{ min-height:0; }
 .phone__note{ margin-top:1.8rem; font-size:var(--fs-sm); color:var(--faint); text-align:center; }
 
+/* ===== 使い方の節の写真（desk-home.webp）: モニターとスマホの画面に時計を重ねる ===== */
+.deskshot__anchor{ position:absolute; top:0; left:0; width:1px; height:1px; scroll-margin-top:76px; }
+/* The phone's screen: mapped onto the photo like the monitor (data-quad), rounded like the phone's glass */
+.screen--phone{ width:768px; height:368px; border-radius:44px; background:#0d1430; container-type:inline-size; }
+/* The photo is lit by warm sunlight: tone both screens down a little so they do not glow */
+.deskshot .screen::before{
+  content:""; position:absolute; inset:0; z-index:8; pointer-events:none;
+  background:linear-gradient(180deg, rgba(90,52,20,.16), rgba(60,34,14,.10));
+}
+.desk__list > .cmp__os{ margin:0; }
+.desk__list > .cmp__os ~ .cmp__os{ margin-top:.6rem; }
+
 
 
 .cmp{ max-width:58rem; margin:0 auto; }
@@ -748,6 +778,7 @@ a.lnk:not([href]){ border-bottom:0; }
 
 .cmp__os{ margin-top:2rem; font-size:var(--fs-sm); font-weight:700; letter-spacing:.14em; line-height:1.6; color:var(--fg); }
 .cmp__price + .cmp__os{ margin-top:0; }
+.cmp__price .cmp__fine{ margin-top:.4rem; }
 
 /* ===== スマホ表示の改善 2026-11（719px 以下だけ） ===== */
 @media(max-width:719px){
@@ -844,7 +875,7 @@ a.lnk:not([href]){ border-bottom:0; }
   <span class="mast__now" id="stripNow">--:--:--</span>
   <span class="mast__sp"></span>
   <a class="mast__price" href="#compare">有償版 <b>￥330</b></a>
-  <a class="pill pill--sm" href="#compare">無償版をダウンロード</a>
+  <a class="pill pill--sm" id="mastCta" href="#compare">無償版をダウンロード</a>
 </header>
 
 <main>
@@ -895,10 +926,35 @@ a.lnk:not([href]){ border-bottom:0; }
           <h1 class="cover__word">iObY Clock</h1>
           <p class="cover__tag">9つのテーマと9つの書体。<br>81とおりの見た目から、その日の気分で選ぶ。</p>
           <div class="cover__ctas">
-            <a class="pill pill--lg" href="#compare">無償版をダウンロード</a>
+            <div class="badges" id="storeBadges">
+              <!--has-ios--><a class="badge" data-store="ios" href="%%IOS_URL%%"><img src="/iobyclock/badges/app-store-ja-black.svg" alt="App Store からダウンロード" width="109" height="40"></a><!--/has-ios-->
+              <!--has-windows--><a class="badge" data-store="windows" href="%%STORE_URL%%"><img src="/iobyclock/badges/microsoft-store-ja-dark.svg" alt="Microsoft Store からダウンロード" width="161" height="44"></a><!--/has-windows-->
+              <!--has-android--><a class="badge badge--gp" data-store="android" href="%%ANDROID_URL%%"><img src="/iobyclock/badges/google-play-ja.png" alt="Google Play で手に入れよう" width="646" height="250"></a><!--/has-android-->
+              <!--soon-mobile--><span class="badges__soon" data-store="ios android">iPhone・Android 版は近日公開</span><!--/soon-mobile-->
+              <!--soon-ios-only--><span class="badges__soon" data-store="ios">iPhone 版は近日公開</span><!--/soon-ios-only-->
+              <!--soon-android-only--><span class="badges__soon" data-store="android">Android 版は近日公開</span><!--/soon-android-only-->
+            </div>
+            <script>
+            /* Runs before the first paint: puts the opened device's store first (the rest stay visible) and points
+               the header button at that store. Apple asks for the App Store badge to come first in a lineup of badges,
+               so when it is shown it always leads and the opened device's store follows. Without JS the order is
+               App Store, Microsoft Store, Google Play. */
+            (() => {
+              const ua = navigator.userAgent;
+              const touchMac = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+              const os = /iPhone|iPad|iPod/.test(ua) || touchMac ? "ios" : /Android/.test(ua) ? "android" : "windows";
+              const row = document.getElementById("storeBadges");
+              row.prepend(...[...row.children].filter(el => el.dataset.store.split(" ").includes(os)));
+              const apple = row.querySelector('a[data-store="ios"]');
+              if (apple) row.prepend(apple);
+              const own = row.querySelector(`a[data-store="${os}"][href]`);
+              const cta = document.getElementById("mastCta");
+              if (own && cta) cta.href = own.href;
+            })();
+            </script>
             <a class="cover__sub" href="#compare">有償版 <b>￥330</b></a>
           </div>
-          <p class="cover__os"><!--soon-windows--><span class="soon">Microsoft Store で近日公開</span><!--/soon-windows--><!--soon-mobile--><span class="soon">App Store・Google Play で近日公開</span><!--/soon-mobile-->Windows 11（64bit）／iPhone・Android</p>
+          <p class="cover__os"><!--soon-windows--><span class="soon">Microsoft Store で近日公開</span><!--/soon-windows-->Windows 11（64bit）／iPhone・Android</p>
           <div class="cover__cue" id="dayCue" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </div>
@@ -1011,16 +1067,14 @@ a.lnk:not([href]){ border-bottom:0; }
 <section class="flat flat--dark" id="desk">
   <div class="wrap">
     <div class="flat__head">
-      <p class="eyebrow">On Your Desktop</p>
-      <h2 class="display">いつもの画面に、スッと馴染みます</h2>
+      <p class="eyebrow">Desktop &amp; Sideways</p>
+      <h2 class="display">机でも、手のひらでも</h2>
     </div>
 
     <div class="desk">
-      <figure class="deskshot" id="deskShot"
-              data-quad="187.5,201 1047.5,201 1041,677 195,674"
-              data-cut="998,618.5 1024,618.5 1027,619.5 1030,620.5 1032.5,621.5 1034.5,622.5 1036.5,623.5 1038.5,625.5 1040,627.5 1041.5,629.5 1042.5,631.5 1049,633 1049,700 980,700 980,630 981,627.5 983,625.5 986,623.5 989,621.5 994,619.5">
-        <img class="deskshot__img" src="/iobyclock/media/desk.webp" alt="" width="1160" height="981">
-        <div class="screen">
+      <figure class="deskshot" id="deskShot">
+        <img class="deskshot__img" src="/iobyclock/media/desk-home.webp" alt="" width="1160" height="653">
+        <div class="screen" data-size="1280x720" data-quad="530.3,113.1 1127.3,60.2 1101.9,459.6 500.4,436.7">
           <div class="screen__wall ph-sea" aria-hidden="true"></div>
 
           <div class="screen__icons" aria-hidden="true">
@@ -1055,36 +1109,8 @@ a.lnk:not([href]){ border-bottom:0; }
             </div>
           </div>
         </div>
-      </figure>
-
-      <div>
-        <h3 class="desk__t">置きっぱなしでも、じゃまになりません</h3>
-        <div class="desk__list">
-          <div class="desk__row">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
-            <div><b>ほかの画面に隠れない</b><span>最前面に固定できます。資料を開いても時計は見えたままです。</span></div>
-          </div>
-          <div class="desk__row">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
-            <div><b>タスクバーを占有しない</b><span>通知領域に常駐します。右クリックから かべがみの変更や しゅうりょう ができます。</span></div>
-          </div>
-        </div>
-        <p class="desk__note">※ 画像はイメージです。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="flat flat--dark" id="phone">
-  <div class="wrap">
-    <div class="flat__head">
-      <p class="eyebrow">Turn It Sideways</p>
-      <h2 class="display">スマホを横にして使います</h2>
-    </div>
-
-    <figure class="phone" role="img" aria-label="スマホを横向きにして iObY Clock を表示したイメージ">
-      <div class="phone__body" aria-hidden="true">
-        <div class="phone__screen" aria-hidden="true">
+        <span class="deskshot__anchor" id="phone" aria-hidden="true"></span>
+        <div class="screen screen--phone" data-size="768x368" data-quad="268.5,427.4 439.2,427.4 439.2,509.2 268.5,509.2" aria-hidden="true">
           <div class="phone__wall ph-night" aria-hidden="true"></div>
           <div class="phone__scrim" aria-hidden="true"></div>
           <div class="ck phone__clock is-memo" id="phoneClock" data-font="dot" aria-hidden="true">
@@ -1098,9 +1124,29 @@ a.lnk:not([href]){ border-bottom:0; }
             <div class="ck__memo" aria-hidden="true">17:30 うちあわせ<br>ぎゅうにゅう かう</div>
           </div>
         </div>
+      </figure>
+
+      <div>
+        <h3 class="desk__t">置きっぱなしでも、じゃまになりません</h3>
+        <div class="desk__list">
+          <p class="cmp__os">Windows</p>
+          <div class="desk__row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+            <div><b>ほかの画面に隠れない</b><span>最前面に固定できます。資料を開いても時計は見えたままです。</span></div>
+          </div>
+          <div class="desk__row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+            <div><b>タスクバーを占有しない</b><span>通知領域に常駐します。右クリックから かべがみの変更や しゅうりょう ができます。</span></div>
+          </div>
+          <p class="cmp__os">iPhone・Android</p>
+          <div class="desk__row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+            <div><b>スマホを横にして使います</b><span>スマホを横にして使う専用です。縦向きには対応していません。</span></div>
+          </div>
+        </div>
+        <p class="desk__note">※ 画像はイメージです。</p>
       </div>
-    </figure>
-    <p class="phone__note">※ 画像はイメージです。</p>
+    </div>
   </div>
 </section>
 
@@ -1183,11 +1229,11 @@ a.lnk:not([href]){ border-bottom:0; }
         <div class="cmp__price">
           <p class="eyebrow">Price</p>
           <div class="cmp__pv"><b>￥330</b></div>
+          <p class="cmp__fine">有償版はアプリ内で購入します</p>
         </div>
         <p class="cmp__os">Windows</p>
         <div class="cmp__ctas">
-          <a class="pill pill--lg" href="%%STORE_URL%%">無償版をダウンロード</a>
-          <a class="pill pill--lg pill--ghost" href="%%STORE_URL%%">有償版を購入</a>
+          <a class="pill pill--lg" href="%%STORE_URL%%">Microsoft Store</a>
         </div>
         <!--soon-windows--><p class="cmp__fine">Microsoft Store で近日公開</p><!--/soon-windows-->
         <p class="cmp__os">iPhone・Android</p>
@@ -1248,7 +1294,9 @@ a.lnk:not([href]){ border-bottom:0; }
           </tr>
           <tr>
             <th class="cmp__k" scope="row">販売者</th>
-            <td class="cmp__v" data-label="Windows"></td>
+            <td class="cmp__v" data-label="Windows">%%COMPANY%%
+              <span class="cmp__note"><a class="lnk" href="%%TOKUSHOHO%%">特定商取引法に基づく表記</a></span>
+            </td>
             <td class="cmp__v" data-label="iPhone・Android">%%COMPANY%%
               <span class="cmp__note"><a class="lnk" href="%%TOKUSHOHO%%">特定商取引法に基づく表記</a></span>
             </td>
@@ -1756,11 +1804,9 @@ a.lnk:not([href]){ border-bottom:0; }
 
   const deskShot = document.getElementById("deskShot");
   const deskImg = deskShot && deskShot.querySelector(".deskshot__img");
-  const deskScreen = deskShot && deskShot.querySelector(".screen");
-  if (deskImg && deskScreen){
-    const SW = 1280, SH = 720, BAR_H = 40;
+  const deskLayers = deskShot ? [...deskShot.querySelectorAll("[data-quad]")] : [];
+  if (deskImg && deskLayers.length){
     const points = s => (s || "").trim().split(/\s+/).filter(Boolean).map(p => p.split(",").map(Number));
-    const quad = points(deskShot.dataset.quad);
     const squareToQuad = q => {
       const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
       const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
@@ -1774,30 +1820,38 @@ a.lnk:not([href]){ border-bottom:0; }
       return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h];
     };
 
-    const cut = points(deskShot.dataset.cut);
-    if (quad.length === 4 && cut.length > 2){
-      const [a, b, c, d, e, f, g, h] = squareToQuad(quad);
-      const m = [e - f * h, c * h - b, b * f - c * e,
-                 f * g - d, a - c * g, c * d - a * f,
-                 d * h - e * g, b * g - a * h, a * e - b * d];
-      const hole = cut.map(([x, y]) => {
-        const w = m[6] * x + m[7] * y + m[8];
-        return [(m[0] * x + m[1] * y + m[2]) / w * SW, (m[3] * x + m[4] * y + m[5]) / w * SH];
-      });
-      const P = ([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-      deskScreen.style.clipPath = `polygon(evenodd, 0px 0px, ${SW}px 0px, ${SW}px ${SH}px, 0px ${SH}px, 0px 0px, `
-        + `${hole.map(P).join(", ")}, ${P(hole[0])}, 0px 0px)`;
-      const low = hole.filter(p => p[1] >= SH - BAR_H).map(p => p[0]);
-      if (low.length) deskScreen.style.setProperty("--tray-gap", `${Math.max(14, Math.round(SW - Math.min(...low) + 14))}px`);
-    }
+    // data-cut (optional): a polygon in photo pixels that stays visible in front of the screen, e.g. an object on the desk
+    const layers = deskLayers.map(el => {
+      const [SW, SH] = (el.dataset.size || "1280x720").split("x").map(Number);
+      const quad = points(el.dataset.quad);
+      const cut = points(el.dataset.cut);
+      if (quad.length === 4 && cut.length > 2){
+        const [a, b, c, d, e, f, g, h] = squareToQuad(quad);
+        const m = [e - f * h, c * h - b, b * f - c * e,
+                   f * g - d, a - c * g, c * d - a * f,
+                   d * h - e * g, b * g - a * h, a * e - b * d];
+        const hole = cut.map(([x, y]) => {
+          const w = m[6] * x + m[7] * y + m[8];
+          return [(m[0] * x + m[1] * y + m[2]) / w * SW, (m[3] * x + m[4] * y + m[5]) / w * SH];
+        });
+        const P = ([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+        el.style.clipPath = `polygon(evenodd, 0px 0px, ${SW}px 0px, ${SW}px ${SH}px, 0px ${SH}px, 0px 0px, `
+          + `${hole.map(P).join(", ")}, ${P(hole[0])}, 0px 0px)`;
+        const low = hole.filter(p => p[1] >= SH - 40).map(p => p[0]);
+        if (low.length) el.style.setProperty("--tray-gap", `${Math.max(14, Math.round(SW - Math.min(...low) + 14))}px`);
+      }
+      return { el, SW, SH, quad };
+    }).filter(l => l.quad.length === 4);
 
     const fitScreen = () => {
       const k = deskImg.clientWidth / (deskImg.naturalWidth || Number(deskImg.getAttribute("width")));
-      if (!k || quad.length !== 4) return;
-      const [a, b, c, d, e, f, g, h] = squareToQuad(quad.map(([x, y]) => [x * k, y * k]));
-      deskScreen.style.transform =
-        `matrix3d(${[a / SW, d / SW, 0, g / SW, b / SH, e / SH, 0, h / SH, 0, 0, 1, 0, c, f, 0, 1].join(",")})`;
-      deskScreen.classList.add("is-fit");
+      if (!k) return;
+      layers.forEach(({ el, SW, SH, quad }) => {
+        const [a, b, c, d, e, f, g, h] = squareToQuad(quad.map(([x, y]) => [x * k, y * k]));
+        el.style.transform =
+          `matrix3d(${[a / SW, d / SW, 0, g / SW, b / SH, e / SH, 0, h / SH, 0, 0, 1, 0, c, f, 0, 1].join(",")})`;
+        el.classList.add("is-fit");
+      });
     };
     fitScreen();
     if (!deskImg.complete) deskImg.addEventListener("load", fitScreen);

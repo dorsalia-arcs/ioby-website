@@ -44,11 +44,12 @@ LP は、デザイナー（大山滉大さん）の HTML をもとに、岩渕�
 - Microsoft Store の URL が決まったら `src/data/site.ts` の `iobyclock.storeUrl` に入れると、ボタンがリンクになり「近日公開」の表示が消えます
 - 画像・動画・書体は `public/iobyclock/` にあります
 
-Windows 版と iPhone・Android 版は 1 枚にまとめてあり、どの端末でも同じ内容が出ます。共通の節は 1 回だけ書き、版で違うところは両方を並べます（使い方の節は `#desk`（Windows）と `#phone`（iPhone・Android）、購入の節はストアごとのボタン、動作環境は版ごとの列、FAQ は「Windows 版：」「iPhone・Android 版：」で書き分け）。
+Windows 版と iPhone・Android 版は 1 枚にまとめてあり、どの端末でも同じ内容が出ます。共通の節は 1 回だけ書き、版で違うところは両方を並べます（使い方の節は 1 枚の写真のモニターとスマホの画面に時計を重ね、`#desk` は節・`#phone` は写真の上端。購入の節はストアごとに 1 つのボタン、動作環境は版ごとの列、FAQ は「Windows 版：」「iPhone・Android 版：」で書き分け）。
 
-- ストアの目印: `%%STORE_URL%%`（Microsoft Store）・`%%IOS_URL%%`（App Store）・`%%ANDROID_URL%%`（Google Play）。ヘッダーと冒頭の「無償版をダウンロード」は、両方のストアのボタンが並ぶ購入の節（`#compare`）へ飛ぶ
+- ストアの目印: `%%STORE_URL%%`（Microsoft Store）・`%%IOS_URL%%`（App Store）・`%%ANDROID_URL%%`（Google Play）
 - 「近日公開」の囲みは 6 種類: `<!--soon-windows-->`（Microsoft Store が未公開のあいだ）、`<!--soon-mobile-->`（App Store・Google Play の両方とも未公開のあいだ）、`<!--soon-ios-->`・`<!--soon-android-->`（そのストアが未公開のあいだ）、`<!--soon-ios-only-->`・`<!--soon-android-only-->`（そのストアだけが未公開のあいだ）
 - `src/data/site.ts` の `iobyclock.iosUrl`・`iobyclock.androidUrl` に掲載ページの URL を入れると、そのストアのボタンがリンクになり、そのストアの「近日公開」が消えます
+- 冒頭のダウンロードは各社公式のストアのバッジ（`public/iobyclock/badges/`。配布元のファイルのまま。色・比率・文言を変えない）。URL が null のストアのバッジは出しません（`<!--has-windows-->`・`<!--has-ios-->`・`<!--has-android-->` の囲み）。App Store のバッジは Apple の決まりでいつも先頭、その次に開いた端末のストアのバッジが来ます。「近日公開」の文字はバッジの下の行に出ます。ヘッダーの「無償版をダウンロード」は開いた端末のストアへ飛びます（公開前なら `#compare`）
 
 ## 守ってほしいこと
 
@@ -58,7 +59,7 @@ Windows 版と iPhone・Android 版は 1 枚にまとめてあり、どの端末
 - 価格は ￥330
 - 外部のスクリプト・アナリティクス・CDN は入れない。npm の依存を増やすときは先に相談する
 - リポジトリは公開されています。パスワードやキーなどの秘密情報はコミットしない
-- LP の背景の写真・動画は Pexels の素材、書体は SIL OFL 1.1（全文は `public/iobyclock/fonts/LICENSE.txt`）。素材を差し替えるときは出所を確かめる
+- LP の背景の写真・動画は Pexels の素材（使い方の節の写真 `public/iobyclock/media/desk-home.webp` だけは ChatGPT で作った画像。2026-11-27、岩渕さん作成）、書体は SIL OFL 1.1（全文は `public/iobyclock/fonts/LICENSE.txt`）。素材を差し替えるときは出所を確かめる
 
 `CLAUDE.md` は Claude Code（AI エージェント）向けのメモです。中に出てくる `G:\マイドライブ\…` は岩渕さんの手元の資料なので、ほかの人は開けません。
 
