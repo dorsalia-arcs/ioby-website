@@ -1,0 +1,12 @@
+---
+// /news/, /business/, /products/, /company/, /contact/: the top page's menu items, one page each
+// (header, footer and that item's panel from src/ioby-top/index.html). See src/lib/topPage.ts.
+import { renderTop, sections, type Section } from '../lib/topPage';
+
+export function getStaticPaths() {
+  return sections.filter((s) => s !== 'top').map((section) => ({ params: { section } }));
+}
+
+const html = renderTop(Astro.params.section as Section);
+---
+<Fragment set:html={html} />

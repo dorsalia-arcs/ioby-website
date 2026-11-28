@@ -2,7 +2,7 @@
 // Shared layout for the text pages (legal pages, 404). It uses the top page's stylesheets so the
 // header, footer and colours match the designer's site (src/ioby-top/index.html).
 // The header and footer markup mirrors that file: change both together.
-import { company, contact, paths } from '../data/site';
+import { company, contact, paths, siteName } from '../data/site';
 
 interface Props {
   title?: string;
@@ -13,9 +13,18 @@ interface Props {
 }
 
 const { title, description, lang = 'ja', eyebrow } = Astro.props;
-const fullTitle = title ? `${title} | iObY` : 'iObY';
-const top = (page: string) => `${paths.home}#${page}`;
-const pages = ['top', 'news', 'business', 'products', 'company', 'contact'];
+const fullTitle = title ? `${title} | ${siteName}` : siteName;
+// The top page's menu items, each its own page (src/lib/topPage.ts).
+const menu = [
+  ['TOP', paths.home],
+  ['NEWS', paths.news],
+  ['BUSINESS', paths.business],
+  ['PRODUCTS', paths.products],
+  ['COMPANY', paths.company],
+  ['CONTACT', paths.contact],
+];
+// No canonical link on the 404 page (it is served for every missing URL).
+const canonical = Astro.url.pathname.startsWith('/404') ? null : new URL(Astro.url.pathname, Astro.site).href;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -24,6 +33,10 @@ const pages = ['top', 'news', 'business', 'products', 'company', 'contact'];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{fullTitle}</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/ioby-logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <link rel="stylesheet" href="/assets/css/ioby.css" />
   </head>
@@ -32,9 +45,9 @@ const pages = ['top', 'news', 'business', 'products', 'company', 'contact'];
       <header class="site-header">
         <a class="brand" href={paths.home} aria-label="TOPに戻る"><img class="brand-mark" src="/assets/images/logo.webp" alt="" /><span class="brand-copy">iObY</span></a>
         <nav class="site-nav" aria-label="サイト内のページ">
-          {pages.map((page) => <a href={top(page)}>{page.toUpperCase()}</a>)}
+          {menu.map(([label, href]) => <a href={href}>{label}</a>)}
         </nav>
-        <a class="header-cta" href={top('contact')}><svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg>ご相談はこちら<span aria-hidden="true">›</span></a>
+        <a class="header-cta" href={paths.contact}><svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg>ご相談はこちら<span aria-hidden="true">›</span></a>
       </header>
 
       <main class="doc-page">
@@ -53,7 +66,7 @@ const pages = ['top', 'news', 'business', 'products', 'company', 'contact'];
         </div>
         <div class="footer-links">
           <nav aria-label="フッターナビゲーション">
-            {pages.map((page) => <a href={top(page)}>{page.toUpperCase()}</a>)}
+            {menu.map(([label, href]) => <a href={href}>{label}</a>)}
           </nav>
           <nav class="footer-legal" aria-label="製品・各種表記">
             <a href={paths.iobyclock}>iObY Clock</a>

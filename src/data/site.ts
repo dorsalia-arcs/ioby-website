@@ -12,8 +12,17 @@ export const contact = {
   phone: '050-5586-3492',
 };
 
+// Site name used in page titles (owner's decision, 2026-11-28: the reading helps katakana searches).
+export const siteName = 'iObY│アイオビー';
+
 export const paths = {
   home: '/',
+  // The top page's menu: each one is its own page (src/pages/[section].astro).
+  news: '/news/',
+  business: '/business/',
+  products: '/products/',
+  company: '/company/',
+  contact: '/contact/',
   iobyclock: '/iobyclock/',
   privacy: '/privacy/',
   iobyclockPrivacy: '/iobyclock/privacy/',

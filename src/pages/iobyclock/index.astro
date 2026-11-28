@@ -39,7 +39,17 @@ const html = blocks
   .replaceAll('%%SUPPORT_EMAIL%%', contact.supportEmail)
   .replaceAll('%%COMPANY%%', company.nameJa);
 
-const left = html.match(/%%[A-Z_]+%%|<!--\/?(?:soon|has)[a-z-]*-->/);
+// Head: a title that says what the app is (platforms follow site.ts), the canonical URL and the app icon.
+const platforms = [storeUrl && 'Windows', iosUrl && 'iPhone', androidUrl && 'Android'].filter(Boolean).join('・');
+const page = html
+  .replace('<title>iObY Clock</title>', () => `<title>iObY Clock | ${platforms}の時計アプリ</title>`)
+  .replace(
+    '<link rel="icon" href="data:,">',
+    () => `<link rel="canonical" href="https://ioby.net${paths.iobyclock}"><link rel="icon" href="/assets/images/products/iobyclock-icon.png" type="image/png"><link rel="apple-touch-icon" href="/assets/images/products/iobyclock-icon.png">`,
+  );
+if (!page.includes('rel="canonical"') || !page.includes('の時計アプリ</title>')) throw new Error('iObY Clock LP head did not take the title or canonical link');
+
+const left = page.match(/%%[A-Z_]+%%|<!--\/?(?:soon|has)[a-z-]*-->/);
 if (left) throw new Error(`Unresolved marker in iObY Clock LP: ${left[0]}`);
 ---
-<Fragment set:html={html} />
+<Fragment set:html={page} />

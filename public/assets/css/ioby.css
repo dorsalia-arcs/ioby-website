@@ -19,10 +19,19 @@
 .site-footer .footer-legal{flex-wrap:wrap;gap:8px 16px}
 }
 
-/* Text pages (legal pages, 404) in src/layouts/BaseLayout.astro. Their header uses links instead of
-   the top page's tab buttons, so the nav button styles are repeated for a. */
-.site-nav a{display:flex;align-items:center;height:100%;color:#405269;font-size:12px;font-weight:800;letter-spacing:.1em;position:relative;padding:0 1px;text-decoration:none}
+/* Header menu. The mock styles it as tab buttons (.site-nav button); since 2026-11-28 every page's menu is
+   links to separate pages, so those button styles are repeated for a, and the selected tab's look for
+   aria-current="page" (values copied from styles.css, including its breakpoints). */
+.site-nav a{display:flex;align-items:center;height:100%;color:#405269;font-size:11px;font-weight:800;letter-spacing:.1em;position:relative;padding:0 1px;text-decoration:none;transition:color .18s}
 .site-nav a:hover{color:var(--blue)}
+.site-nav a[aria-current=page]{color:var(--blue)}
+.site-nav a[aria-current=page]:after{content:"";position:absolute;bottom:24px;left:0;right:0;height:2px;background:var(--blue)}
+@media(max-width:1050px) and (min-width:851px){.site-nav a[aria-current=page]:after{bottom:0}
+}
+@media(max-width:850px){.site-nav a[aria-current=page]:after{bottom:1px;left:4px;right:4px}
+}
+
+/* Text pages (legal pages, 404) in src/layouts/BaseLayout.astro */
 .site-header a.brand{text-decoration:none}
 .doc-title{padding:46px 28px 40px}
 .doc-title .en{margin:0;text-transform:uppercase}

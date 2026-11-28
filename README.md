@@ -22,6 +22,8 @@ npm run preview   # dist/ の中身を確認する
 | URL | ソース | メモ |
 |---|---|---|
 | `/` | `src/ioby-top/index.html`（`src/pages/index.astro` が読み込む） | トップ。デザイナーのモック（デザイン03）に岩渕さんの指示した修正を加えたもの。CSS・JS・画像は `public/assets/`、追加したスタイルは `public/assets/css/ioby.css` |
+| `/news/`・`/business/`・`/products/`・`/company/`・`/contact/` | 同じ `src/ioby-top/index.html`（`src/pages/[section].astro` が読み込む） | トップのメニュー。`src/lib/topPage.ts` が `index.html` から各ページの部分だけを切り出す |
+| `/sitemap.xml`・`/robots.txt` | `src/pages/sitemap.xml.ts`・`public/robots.txt` | 検索エンジン向け。ページを足したら `sitemap.xml.ts` にも足す |
 | `/iobyclock/` | `src/iobyclock-lp/index.html`（`src/pages/iobyclock/index.astro` が読み込む） | iObY Clock の LP。Windows 版と iPhone・Android 版を 1 枚に並べて載せている（下の「LP の直し方」） |
 | `/iobyclock/mobile/` | `astro.config.mjs` の `redirects` | `/iobyclock/#phone`（iPhone・Android 版の使い方の節）へ転送。App Store Connect に登録しているので消さない |
 | `/iobyclock/privacy/` | `src/pages/iobyclock/privacy/index.astro` | プライバシーポリシー（日本語・英語） |

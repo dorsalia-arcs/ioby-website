@@ -13,5 +13,5 @@ const { item } = Astro.props as { item: NewsItem };
   <p class="news-meta"><span class="tag">{item.tag}</span><small><time datetime={item.date}>{newsDate(item)}</time></small></p>
   <h1>{item.title}</h1>
   {item.body.map((paragraph) => <p>{paragraph}</p>)}
-  <p class="news-back"><a class="secondary-action" href={`${paths.home}#news`}>お知らせ一覧に戻る<span aria-hidden="true">↗</span></a></p>
+  <p class="news-back"><a class="secondary-action" href={paths.news}>お知らせ一覧に戻る<span aria-hidden="true">↗</span></a></p>
 </BaseLayout>
