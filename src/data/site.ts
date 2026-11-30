@@ -36,5 +36,5 @@ export const paths = {
 export const iobyclock = {
   storeUrl: 'https://apps.microsoft.com/detail/9P72DPB3Q5HK' as string | null,
   iosUrl: 'https://apps.apple.com/app/id6822755635' as string | null,
-  androidUrl: null as string | null,
+  androidUrl: 'https://play.google.com/store/apps/details?id=net.ioby.clock' as string | null,
 };
