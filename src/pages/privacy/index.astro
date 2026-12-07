@@ -1,19 +1,26 @@
 ---
 // Site-wide privacy policy for ioby.net (inquiries). Based on the company policy of dorsaliaarcs.com
 // (dorsalia-website/src/texts/privacy.md, 2026-09-27); keep the two consistent when revising.
-// App-specific handling stays in /iobyclock/privacy/.
+// App/site-specific handling stays in each product's own policy (iObY Clock, iObY Launcher,
+// iObY ManualMaker on manualmaker.ioby.net / manualmaker-editor.ioby.net). Those hosts are outside "本サイト".
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { company, contact, paths } from '../../data/site';
 
-// Shown at the end. Add 最終改定日 when revising.
+// Shown at the end.
 const enactedJa = '2026年11月4日';
+const revisedJa = '2026年12月7日';
 ---
 <BaseLayout eyebrow="Privacy Policy" title="プライバシーポリシー" description="iObY（合同会社Dorsalia Arcs）のWebサイト ioby.net と、お問い合わせで取得する個人情報の取り扱いについて定めたプライバシーポリシーです。">
   <h1>プライバシーポリシー</h1>
 
   <section>
     <p>{company.nameJa}（以下「当社」）は、iObY のWebサイト（https://ioby.net 、以下「本サイト」）およびお問い合わせ等を通じて取得する個人情報を、以下の方針に従って取り扱います。</p>
-    <p>なお、当社が提供するアプリにおける情報の取り扱いは、各アプリのプライバシーポリシーに定めます（<a href={paths.iobyclockPrivacy}>iObY Clock プライバシーポリシー</a>）。</p>
+    <p>なお、当社が提供する次のアプリ・Webサービスにおける情報の取り扱いは、それぞれのプライバシーポリシーに定めます。iObY ManualMaker のアドレス（manualmaker.ioby.net・manualmaker-editor.ioby.net）は ioby.net の下にありますが、本サイトには含みません。</p>
+    <ul>
+      <li><a href={paths.iobyclockPrivacy}>iObY Clock プライバシーポリシー</a></li>
+      <li><a href="/iobylauncher/privacy/">iObY Launcher プライバシーポリシー</a></li>
+      <li><a href="https://manualmaker.ioby.net/privacy">iObY ManualMaker プライバシーポリシー</a>（https://manualmaker.ioby.net/ ・ https://manualmaker-editor.ioby.net/ ）</li>
+    </ul>
 
     <h2>1. 取得する情報</h2>
     <p>当社は、本サイトのお問い合わせフォームやメールによるお問い合わせ、取引のご連絡などを通じて、次の情報を取得することがあります。</p>
@@ -62,6 +69,6 @@ const enactedJa = '2026年11月4日';
       メール: <a href={`mailto:${contact.supportEmail}`}>{contact.supportEmail}</a>
     </p>
 
-    <p>制定日: {enactedJa}</p>
+    <p>制定日: {enactedJa}<br />最終改定日: {revisedJa}</p>
   </section>
 </BaseLayout>
