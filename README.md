@@ -27,6 +27,7 @@ npm run preview   # dist/ の中身を確認する
 | `/iobyclock/` | `src/iobyclock-lp/index.html`（`src/pages/iobyclock/index.astro` が読み込む） | iObY Clock の LP。Windows 版と iPhone・Android 版を 1 枚に並べて載せている（下の「LP の直し方」） |
 | `/iobyclock/mobile/` | `astro.config.mjs` の `redirects` | `/iobyclock/#phone`（iPhone・Android 版の使い方の節）へ転送。App Store Connect に登録しているので消さない |
 | `/iobyclock/privacy/` | `src/pages/iobyclock/privacy/index.astro` | プライバシーポリシー（日本語・英語） |
+| `/iobylauncher/` | `public/iobylauncher/index.html` | iObY Launcher の LP（案J）。そのままの HTML を直接直す（ダブルクリックで開いて確かめられる）。書体 `fonts/` は使っている文字・アイコンだけの抜き出しなので、新しい漢字やアイコンを足したら作り直す。`npm run dev` では `/iobylauncher/index.html` で開く |
 | `/tokushoho/` | `src/pages/tokushoho/index.astro` | 特定商取引法に基づく表記 |
 | `/privacy/` | `src/pages/privacy/index.astro` | サイト全体（お問い合わせ）のプライバシーポリシー。会社のサイトのポリシー（dorsalia-website）をもとにしている |
 | 404 | `src/pages/404.astro` | |

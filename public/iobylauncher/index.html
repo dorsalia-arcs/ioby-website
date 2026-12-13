@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>iObY Launcher — キーボードだけで、いつものアプリやフォルダをすぐ開く</title>
+<meta name="description" content="Windows 向けのキーボードランチャー。ショートカットキーで検索窓を呼び出し、数文字打って Enter で開く。無料（フル版 ￥330・買い切り）。">
+<link rel="canonical" href="https://ioby.net/iobylauncher/">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://ioby.net/iobylauncher/">
+<meta property="og:title" content="iObY Launcher — キーボードだけで、いつものアプリやフォルダをすぐ開く">
+<meta property="og:description" content="Windows 向けのキーボードランチャー。ショートカットキーで検索窓を呼び出し、数文字打って Enter で開く。無料（フル版 ￥330・買い切り）。">
+<meta property="og:image" content="https://ioby.net/iobylauncher/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="iObY Launcher キーボードだけで、すぐ開く。">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Self-hosted subsets (ioby.net loads nothing from outside). New characters or icons need a new subset. */
+@font-face{font-family:"Noto Sans JP";font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/noto-sans-jp-subset.woff2) format("woff2")}
+@font-face{font-family:"Material Symbols Outlined";font-style:normal;font-weight:100 700;font-display:swap;src:url(fonts/material-symbols-subset.woff2) format("woff2")}
+:root{
+  color-scheme:light;
+  --font-sans:"Noto Sans JP","Yu Gothic UI","Segoe UI","Hiragino Sans","Meiryo",sans-serif;
+  --font-mono:"Cascadia Mono","Cascadia Code",Consolas,"BIZ UDGothic","MS Gothic",monospace;
+  --bg:#fdfbf1; --bg-2:#f4f0dc; --card:#fffef8; --ink:#16181b; --ink-2:#4c4f55; --ink-3:#8b8d86; --line:#16181b; --soft:#d9d4bd;
+  --blue:#005afe; --blue-d:#0047cc; --cyan:#00c8ff; --lime:#a8dd21; --sky:#019ffa;
+  --sh:6px 6px 0 var(--ink);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-feature-settings:"palt";line-height:1.8;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+img{max-width:100%;height:auto;display:block}
+.mono,code,kbd{font-family:var(--font-mono)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+@media (max-width:520px){.wrap{padding:0 18px}}
+h1,h2,h3{margin:0;line-height:1.2}
+.msym{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:1.25em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-.15em;-webkit-font-smoothing:antialiased;font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24}
+.nomsym .msym{font-family:var(--font-sans);font-size:0;vertical-align:baseline}
+.nomsym .msym::before{content:attr(data-fallback);font-size:1rem}
+
+/* ロゴの3本線（飾り） */
+.bars3{display:inline-block;width:22px;height:15px;flex:none;
+  background:linear-gradient(var(--cyan),var(--cyan)) 0 0/100% 3px no-repeat,linear-gradient(var(--cyan),var(--cyan)) 0 6px/100% 3px no-repeat,linear-gradient(var(--lime),var(--lime)) 0 12px/62% 3px no-repeat}
+
+/* section label */
+.label{display:flex;align-items:center;gap:14px;font-family:var(--font-mono);font-size:.8rem;font-weight:700;color:var(--ink);letter-spacing:.08em;margin-bottom:22px}
+.label b{background:var(--ink);color:var(--bg);font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.02em}
+.label::after{content:"";flex:1;height:2px;background:var(--ink)}
+.h2{font-size:clamp(2rem,5vw,3.6rem);font-weight:900;letter-spacing:-.02em}
+.h2 .dim{color:var(--blue)}
+.nb{display:inline-block}
+.b p,.tool p,.how p,.full,.lead{text-wrap:pretty}
+section{padding:120px 0}
+@media (max-width:520px){section{padding:84px 0}}
+
+/* header */
+header{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;width:min(1160px,calc(100% - 32px));
+  display:flex;align-items:center;gap:20px;padding:8px 8px 8px 20px;border-radius:999px;background:rgba(253,251,241,.9);backdrop-filter:blur(14px);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;text-decoration:none;letter-spacing:-.01em;font-size:1.05rem}
+.logo img{height:26px;width:auto}
+header nav{margin-left:auto;display:flex;gap:22px;font-size:.86rem;font-weight:700}
+header nav a{text-decoration:none;color:var(--ink-2)}
+header nav a:hover{color:var(--blue)}
+@media (max-width:820px){header nav{display:none}header .btn-sm{margin-left:auto}}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;border-radius:999px;padding:15px 28px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn-main{background:var(--blue);color:#fff}
+.btn-line{background:var(--card);color:var(--ink)}
+.btn-sm{padding:8px 18px;font-size:.85rem;box-shadow:none}
+.btn-sm:hover{box-shadow:3px 3px 0 var(--ink)}
+/* Store buttons before the public release */
+.btn.is-soon,.btn.is-soon:hover,.final .btn.is-soon,.final .btn.is-soon:hover{background:#c9c7bd;color:#5c5e5a;border-color:#8b8d86;box-shadow:none;transform:none;cursor:not-allowed}
+
+/* hero */
+.hero{min-height:100vh;padding:130px 0 80px;position:relative;display:flex;align-items:center;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--soft) 1px,transparent 1px),linear-gradient(90deg,var(--soft) 1px,transparent 1px);background-size:56px 56px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,transparent 85%);mask-image:linear-gradient(180deg,#000 0,transparent 85%)}
+.hero .wrap{position:relative;width:100%}
+.hero-grid{display:grid;grid-template-columns:.84fr 1.16fr;gap:44px;align-items:center}
+@media (max-width:980px){.hero-grid{grid-template-columns:1fr;gap:84px}}
+.hero-logo{width:170px;margin:0 0 22px}
+@media (max-width:520px){.hero-logo{width:150px}}
+.hero h1{font-size:clamp(2.7rem,6.2vw,4.7rem);font-weight:900;letter-spacing:-.035em;line-height:1.06}
+.hero h1 .l{display:block}
+.hero h1 .stroke{color:transparent;-webkit-text-stroke:2px var(--ink)}
+.hero h1 .mid{font-size:.34em;letter-spacing:0;line-height:1.3;margin:.5em 0 .35em;display:inline-block;background:var(--ink);color:var(--bg);padding:.12em .5em;border-radius:6px}
+.hero h1 .hl{color:var(--blue)}
+.hero p.lead{color:var(--ink-2);font-size:1rem;max-width:520px;margin:22px 0 28px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero .note{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:.8rem;font-weight:700;color:var(--ink);margin-top:22px}
+
+/* desktop image */
+.desk{position:relative}
+.desk-bars{position:absolute;right:-8px;top:-86px;width:230px;display:flex;flex-direction:column;gap:10px;z-index:0}
+.desk-bars i{display:block;height:17px;border-radius:999px;border:2px solid var(--ink);background:var(--cyan)}
+.desk-bars i:last-child{width:58%;background:var(--lime)}
+@media (max-width:980px){.desk-bars{right:-6px;top:-58px;width:150px;gap:7px}.desk-bars i{height:12px}}
+.monitor{position:relative;z-index:1;background:#f3efdf;border:3px solid var(--ink);border-radius:18px;padding:12px 12px 22px;box-shadow:10px 10px 0 var(--ink)}
+.monitor::after{content:"";position:absolute;left:50%;bottom:7px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--lime);border:1.5px solid var(--ink)}
+.screen{position:relative;aspect-ratio:16/10;border-radius:6px;overflow:hidden;border:2px solid var(--ink);container-type:inline-size;text-align:left;color:var(--ink);line-height:1.4}
+@media (max-width:520px){.screen{aspect-ratio:4/3.1}}
+.wall{position:absolute;inset:0;background:
+  radial-gradient(rgba(255,255,255,.16) 12%,transparent 13%) 0 0/2.4cqw 2.4cqw,
+  linear-gradient(155deg,#2a78ff 0,var(--blue) 50%,#0049d6 100%)}
+.wall-bars{position:absolute;right:5cqw;bottom:10cqw;width:30cqw;display:flex;flex-direction:column;gap:2.4cqw}
+.wall-bars i{display:block;height:3.6cqw;border-radius:9cqw;background:var(--cyan)}
+.wall-bars i:last-child{width:58%;background:var(--lime)}
+.desk-icons{position:absolute;left:2.4cqw;top:2.6cqw;display:flex;flex-direction:column;gap:2.4cqw;color:#fff;font-size:1.3cqw;font-weight:700;text-align:center}
+.desk-icons div{display:flex;flex-direction:column;align-items:center;gap:.5cqw;width:7cqw}
+.desk-icons .ic{width:5cqw;height:5cqw;border-radius:1.2cqw;display:grid;place-items:center;background:var(--bg);border:.3cqw solid var(--ink);box-shadow:.4cqw .4cqw 0 var(--ink)}
+.desk-icons .msym{font-size:3cqw;color:var(--blue);font-variation-settings:"FILL" 1,"wght" 500,"GRAD" 0,"opsz" 24}
+.nomsym .desk-icons .msym::before{font-size:2.6cqw}
+.win{position:absolute;background:var(--card);border:.3cqw solid var(--ink);border-radius:1cqw;box-shadow:.9cqw .9cqw 0 rgba(22,24,27,.85);padding:4.2cqw 2.2cqw 2cqw;display:flex;flex-direction:column;gap:1.3cqw}
+.win i{position:absolute;left:0;right:0;top:0;height:2.6cqw;background:#efe9d2;border-bottom:.3cqw solid var(--ink);border-radius:.7cqw .7cqw 0 0}
+.win b{display:block;height:1cqw;border-radius:1cqw;background:#d8d3c0}
+.win b.s{width:60%}
+.win b.a{background:var(--cyan);width:40%}
+.win1{left:13cqw;top:7cqw;width:42cqw;height:35cqw}
+.win2{right:5cqw;top:5cqw;width:30cqw;height:24cqw}
+.screen .launcher{position:absolute;left:50%;top:7cqw;width:64cqw;transform:translate(-50%,1cqw) scale(.96);opacity:0;transition:opacity .25s,transform .25s;z-index:3;border-radius:1.4cqw;
+  background:var(--card);border:.35cqw solid var(--ink);box-shadow:1.3cqw 1.3cqw 0 var(--ink)}
+.screen .launcher.open{opacity:1;transform:translate(-50%,0) scale(1)}
+.launcher-input{display:flex;align-items:center;gap:1.2cqw;padding:1.7cqw 2.2cqw;font-size:2.7cqw;font-weight:700;border-bottom:.3cqw solid var(--ink)}
+.launcher-input .msym{color:var(--blue);font-size:3.1cqw}
+.caret{display:inline-block;width:.3cqw;min-width:2px;height:1.15em;background:var(--blue);vertical-align:-.2em;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.results{list-style:none;margin:0;padding:.9cqw;min-height:24cqw}
+.results li{display:flex;align-items:center;gap:1.4cqw;padding:1cqw 1.3cqw;border-radius:.9cqw;font-size:2.1cqw;font-weight:700;opacity:0;transform:translateX(-6px);transition:opacity .25s,transform .25s}
+.results li.show{opacity:1;transform:none}
+.results li.sel{background:#e3ecff;box-shadow:inset .5cqw 0 0 var(--blue)}
+.results .ico{width:4cqw;height:4cqw;border-radius:.8cqw;display:grid;place-items:center;background:var(--blue);color:#fff;flex:none}
+.results .ico .msym{font-size:2.3cqw}
+.results .sub{font-size:1.6cqw;font-weight:400;color:var(--ink-2);display:block;line-height:1.4}
+.results .tag{margin-left:auto;font-size:1.45cqw;color:var(--ink-2);display:flex;gap:.4cqw;align-items:center;white-space:nowrap}
+.results .tag .msym{color:#e0a800;font-size:1.6cqw;font-variation-settings:"FILL" 1,"wght" 400,"GRAD" 0,"opsz" 24}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:5.2cqw;background:var(--bg);border-top:.3cqw solid var(--ink);display:flex;align-items:center;justify-content:center;z-index:2}
+.tb-apps{display:flex;gap:1.4cqw}
+.tb-apps .msym{font-size:2.3cqw;color:var(--ink);width:3.4cqw;height:3.4cqw;display:grid;place-items:center;border-radius:.7cqw}
+.tb-apps .msym.on{background:var(--blue);color:#fff}
+.nomsym .tb-apps .msym::before{font-size:1.8cqw}
+.tb-clock{position:absolute;right:2.2cqw;font-size:1.45cqw;font-weight:700;color:var(--ink);font-family:var(--font-mono)}
+@container (max-width:460px){
+  .screen .launcher{width:78cqw;top:5cqw;left:57%}
+  .launcher-input{font-size:4.2cqw;padding:2.4cqw 3cqw}
+  .launcher-input .msym{font-size:4.8cqw}
+  .results{min-height:34cqw;padding:1.4cqw}
+  .results li{font-size:3.8cqw;padding:.9cqw 2cqw;gap:2.2cqw}
+  .results .ico{width:6.4cqw;height:6.4cqw}
+  .results .ico .msym{font-size:4cqw}
+  .results .sub{font-size:3.1cqw}
+  .results .tag{display:none}
+  .desk-icons{font-size:2.6cqw}
+  .desk-icons div{width:11cqw}
+  .desk-icons .ic{width:8cqw;height:8cqw}
+  .desk-icons .msym{font-size:5cqw}
+  .taskbar{height:8cqw}
+  .tb-apps .msym{font-size:4cqw;width:6cqw;height:6cqw}
+  .tb-clock{font-size:2.8cqw}
+  .win1{left:16cqw;top:8cqw;width:56cqw;height:44cqw}
+  .win2{display:none}
+  .wall-bars{width:38cqw;bottom:13cqw;gap:3cqw}
+  .wall-bars i{height:4.4cqw}
+}
+.stand{display:flex;flex-direction:column;align-items:center;position:relative;z-index:1}
+.stand i{width:13%;height:40px;background:#e7e2cd;border:3px solid var(--ink);border-top:0}
+.stand b{width:36%;height:14px;border-radius:0 0 10px 10px;background:#f3efdf;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+
+/* 3D keys */
+.keyrow{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:30px;perspective:700px;flex-wrap:wrap}
+.keyrow .plus{font-family:var(--font-mono);font-weight:900;font-size:1.2rem}
+.cap{--d:9px;position:relative;height:64px;min-width:72px;padding:0 20px;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--font-mono);font-weight:700;font-size:1rem;color:var(--ink);
+  background:linear-gradient(180deg,#fffef8,#efeadb);border:2px solid var(--ink);
+  box-shadow:0 var(--d) 0 var(--ink),inset 0 -4px 0 rgba(22,24,27,.08),inset 0 2px 0 #fff;
+  transform:rotateX(16deg);transition:transform .12s,box-shadow .12s,background .12s,color .12s}
+.cap.space{min-width:190px}
+.cap.down{--d:2px;transform:rotateX(16deg) translateY(7px);background:linear-gradient(180deg,#2a78ff,var(--blue));color:#fff}
+@media (max-width:520px){.cap{height:52px;min-width:56px;padding:0 12px;font-size:.88rem;--d:7px}.cap.down{transform:rotateX(16deg) translateY(5px)}.cap.space{min-width:110px}.keyrow{gap:8px}.keyrow .plus{font-size:1rem}}
+.rig-cap span{display:inline-block}
+.rig-cap{text-align:center;font-size:.76rem;color:var(--ink-2);margin-top:26px;font-family:var(--font-mono)}
+
+/* marquee */
+.marquee{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);overflow:hidden;padding:22px 0;background:var(--blue)}
+.track{display:flex;gap:46px;width:max-content;animation:slide 40s linear infinite;font-weight:900;font-size:1.6rem;letter-spacing:-.01em;white-space:nowrap}
+.track span{display:flex;align-items:center;gap:46px;color:rgba(255,255,255,.7)}
+.track span em{font-style:normal;color:#fff}
+.track span::after{content:"";width:22px;height:15px;
+  background:linear-gradient(#fff,#fff) 0 0/100% 3px no-repeat,linear-gradient(#fff,#fff) 0 6px/100% 3px no-repeat,linear-gradient(var(--lime),var(--lime)) 0 12px/62% 3px no-repeat}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* how */
+.how{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink);margin-top:60px}
+@media (max-width:820px){.how{grid-template-columns:1fr}}
+.how>div{padding:36px 32px 36px 0;border-right:2px solid var(--ink)}
+.how>div+div{padding-left:32px}
+.how>div:last-child{border-right:0}
+@media (max-width:820px){.how>div,.how>div+div{padding:28px 0;border-right:0;border-bottom:2px solid var(--ink)}}
+.how .n{font-family:var(--font-mono);font-size:4.4rem;font-weight:700;line-height:1;color:var(--bg);-webkit-text-stroke:2px var(--ink);text-shadow:5px 5px 0 var(--cyan)}
+.how>div:nth-child(2) .n{text-shadow:5px 5px 0 var(--blue)}
+.how>div:nth-child(3) .n{text-shadow:5px 5px 0 var(--lime)}
+.how h3{font-size:1.4rem;font-weight:900;margin:20px 0 10px}
+.how p{margin:0;color:var(--ink-2);font-size:.95rem}
+.how .k{font-family:var(--font-mono);color:var(--blue);font-weight:700}
+.tags{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.tags>span{font-size:.8rem;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:2px 12px;background:var(--card)}
+
+/* real app screens (from ioby-launcher store/screenshots/ja) */
+.snap{margin:64px 0 0}
+.snap img{width:100%;background:var(--ink);border:2px solid var(--ink);border-radius:20px;box-shadow:var(--sh)}
+.snap figcaption{font-size:.76rem;color:var(--ink-2);font-family:var(--font-mono);margin-top:20px;text-align:center;text-wrap:balance}
+.band .snap{margin:0;display:flex;flex-direction:column}
+.band .snap picture{flex:1;min-height:0;display:block}
+.band .snap img{border-color:#f3f1e6;box-shadow:6px 6px 0 var(--blue)}
+.band .snap figcaption{color:#b9bcb4}
+@media (max-width:820px){.band .snap{margin:8px 0 14px}}
+.how-top{display:grid;grid-template-columns:.84fr 1.16fr;gap:44px;align-items:center}
+.how-top .snap{margin:0}
+@media (max-width:820px){.how-top{grid-template-columns:1fr;gap:36px}}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(170px,auto);gap:18px;margin-top:56px}
+.b{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:26px;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.b>.msym{font-size:30px;color:var(--blue)}
+.b h3{font-size:1.15rem;font-weight:900;margin:14px 0 6px}
+.b p{margin:0;color:var(--ink-2);font-size:.88rem;line-height:1.7}
+.b-app{grid-column:span 2}.b-folder{grid-column:span 2}.b-url{grid-column:span 2}
+.b-tpl{grid-column:span 3;background:var(--blue);color:#fff}
+.b-tpl>.msym{color:var(--cyan)}
+.b-tpl p{color:rgba(255,255,255,.85)}
+.b-pw{grid-column:span 3;background:var(--lime)}
+.b-pw>.msym{color:var(--ink)}
+.b-pw p{color:var(--ink)}
+.b-snip{grid-column:span 2}.b-set{grid-column:span 2}.b-win{grid-column:span 2}
+@media (min-width:700px) and (max-width:900px){.b{padding:24px 18px}}
+@media (max-width:699px){.bento{grid-template-columns:repeat(2,1fr)}.bento .b{grid-column:span 1}.bento .b-url,.b-tpl,.b-pw,.bento .b-win{grid-column:span 2 !important}}
+@media (max-width:520px){.bento{grid-template-columns:1fr}.bento .b,.bento .b-url,.b-tpl,.b-pw,.bento .b-win{grid-column:span 1 !important}}
+.demo-q{margin-top:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:1rem;font-weight:700;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:10px 14px}
+.demo-q .msym{font-size:20px;color:var(--blue)}
+.demo-q .arrow{margin-left:auto;font-size:.78rem;font-weight:400;color:var(--ink-2)}
+.dots{display:flex;gap:6px;margin-top:18px}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.on{background:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.chips>span{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:700;padding:9px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--card)}
+.chips .msym{color:var(--blue);font-size:20px}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(5,1fr);margin-top:56px;border:2px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:var(--sh);background:var(--card)}
+@media (max-width:900px){.tools{grid-template-columns:repeat(2,1fr)}}
+.tool{padding:34px 22px;border-right:2px solid var(--ink);transition:background .2s}
+.tool:last-child{border-right:0}
+@media (max-width:900px){.tool{border-right:0;border-bottom:2px solid var(--ink)}.tool:nth-child(odd){border-right:2px solid var(--ink)}.tool:last-child{grid-column:span 2;border-bottom:0;border-right:0}}
+@media (max-width:520px){.tool{padding:28px 13px}.tool h3{font-size:.95rem}}
+.tool:hover{background:#e3ecff}
+.tool .msym{font-size:38px;color:var(--blue)}
+.tool h3{font-size:1.02rem;font-weight:900;margin:22px 0 4px}
+.tool p{margin:0;font-size:.82rem;color:var(--ink-2);line-height:1.6}
+.tool .no{font-family:var(--font-mono);font-size:.72rem;font-weight:700;color:var(--ink-3)}
+
+/* dark band */
+.band{background:var(--ink);color:#f3f1e6}
+.band .label{color:#f3f1e6}
+.band .label b{background:var(--lime);color:var(--ink)}
+.band .label::after{background:#f3f1e6}
+.band .h2 .dim{color:var(--cyan)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:56px}
+@media (min-width:821px){.duo{grid-template-columns:1.12fr .88fr}.duo .snap{grid-column:1;grid-row:1/3}.duo .b{grid-column:2}
+  .band .snap picture{position:relative}.band .snap img{position:absolute;inset:0;height:100%;object-fit:cover}}
+@media (max-width:820px){.duo{grid-template-columns:1fr}}
+.band .b{background:#202328;border-color:#f3f1e6;box-shadow:6px 6px 0 var(--blue);padding:36px;color:#f3f1e6}
+.band .b>.msym{color:var(--cyan)}
+.band .b p{color:#b9bcb4}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px;font-family:var(--font-mono);font-size:.85rem}
+.path span{padding:6px 12px;border-radius:9px;background:#2e3238}
+.path span:last-child{background:var(--lime);color:var(--ink);font-weight:700}
+.path .msym{font-size:18px;color:#8b8d86;background:none !important;padding:0 !important}
+.duo ul{margin:16px 0 0;padding:0;list-style:none}
+.duo li{padding:10px 0;border-top:1px solid #3a3e45;color:#d6d8d0;font-size:.93rem;display:flex;gap:10px}
+.duo li .msym{color:var(--lime);font-size:20px}
+
+/* looks */
+.looks{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+@media (max-width:900px){.looks{grid-template-columns:1fr}}
+.looks p{color:var(--ink-2)}
+.sws{display:flex;gap:10px;margin:26px 0}
+.sws i{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink)}
+.full{border:2px dashed var(--ink);border-radius:16px;padding:18px 20px;font-size:.92rem;color:var(--ink-2);background:var(--card)}
+.full strong{color:var(--ink)}
+.pill{display:inline-block;font-family:var(--font-mono);font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--blue);color:#fff;margin-right:8px;vertical-align:.15em}
+.looks .snap{margin:0}
+
+/* pricing */
+.price-wrap{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:56px}
+@media (max-width:820px){.price-wrap{grid-template-columns:1fr}}
+.plan{border:2px solid var(--ink);border-radius:22px;padding:40px;background:var(--card);position:relative;box-shadow:var(--sh)}
+@media (max-width:520px){.plan{padding:30px 24px}}
+.plan.full-plan{background:var(--blue);color:#fff}
+.plan .name{font-family:var(--font-mono);font-size:.82rem;font-weight:700;letter-spacing:.08em}
+.plan .amt{font-size:clamp(3rem,7vw,4.8rem);font-weight:900;letter-spacing:-.04em;line-height:1;margin:16px 0 6px}
+.plan .per{font-size:.9rem;opacity:.8}
+.plan ul{list-style:none;margin:28px 0 0;padding:0}
+.plan li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1.5px solid currentColor;font-size:.95rem}
+.plan li b{font-weight:900}
+.plan li.x b{opacity:.45}
+.stamp{position:absolute;top:26px;right:26px;width:96px;height:96px;border-radius:50%;border:2px solid var(--ink);background:var(--lime);color:var(--ink);display:grid;place-items:center;text-align:center;font-weight:900;font-size:.85rem;line-height:1.25;transform:rotate(-12deg);box-shadow:3px 3px 0 var(--ink)}
+@media (max-width:520px){.stamp{width:78px;height:78px;font-size:.72rem;top:18px;right:18px}}
+.pnotes{margin-top:26px;color:var(--ink-2);font-size:.88rem;padding-left:1.2em}
+
+/* env */
+.env{display:grid;grid-template-columns:repeat(3,1fr);margin:40px 0 0;border-top:2px solid var(--ink)}
+@media (max-width:820px){.env{grid-template-columns:1fr}}
+.env div{padding:26px 24px 26px 0}
+.env dt{font-family:var(--font-mono);font-size:.75rem;font-weight:700;color:var(--ink-3);letter-spacing:.08em}
+.env dd{margin:8px 0 0;font-size:1.25rem;font-weight:900}
+.env dd small{display:block;font-size:.85rem;font-weight:400;color:var(--ink-2);margin-top:6px;line-height:1.7}
+
+/* faq */
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px}
+@media (max-width:900px){.faq-grid{grid-template-columns:1fr;gap:28px}}
+details{border-top:2px solid var(--ink)}
+details:last-child{border-bottom:2px solid var(--ink)}
+summary{list-style:none;cursor:pointer;padding:20px 0;font-weight:800;display:flex;align-items:center;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary .i{font-family:var(--font-mono);font-size:.75rem;color:var(--blue);width:2em;flex:none}
+summary .msym{margin-left:auto;transition:transform .25s;color:var(--blue)}
+details[open] summary .msym{transform:rotate(45deg)}
+details p{margin:0 0 22px 2.9em;color:var(--ink-2)}
+details a{color:var(--blue)}
+
+/* final + footer (dark band) */
+.final{text-align:center;padding:130px 0 120px}
+.final-logo{width:240px;margin:0 auto 40px}
+@media (max-width:520px){.final-logo{width:170px}}
+.final .big{font-size:clamp(2.4rem,8vw,6.2rem);font-weight:900;letter-spacing:-.04em;line-height:1.05}
+.final .big .stroke{color:transparent;-webkit-text-stroke:2px #f3f1e6}
+.final .big .hl{color:var(--cyan)}
+.final .sub{color:#b9bcb4;margin:26px 0 40px}
+.final .btn{border-color:#f3f1e6;box-shadow:4px 4px 0 var(--cyan)}
+.final .btn:hover{box-shadow:6px 6px 0 var(--cyan)}
+footer{border-top:1px solid #3a3e45;padding:30px 0;font-size:.82rem;color:#b9bcb4}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+footer .c{margin-left:auto;font-family:var(--font-mono)}
+
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+.shot .rv{transition:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.track{animation:none}.caret{animation:none}.cap,.screen .launcher,.results li{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#top"><img src="assets/logo-wordmark.webp" alt="iObY" width="1103" height="415">Launcher</a>
+  <nav>
+    <a href="#items">登録できるもの</a>
+    <a href="#tools">道具</a>
+    <a href="#looks">見た目</a>
+    <a href="#pricing">料金</a>
+    <a href="#faq">よくある質問</a>
+  </nav>
+  <!-- TODO: Microsoft Store の製品ページ URL に差し替え。公開したら次の行をこれに戻す: <a class="btn btn-main btn-sm" href="（URL）">無料で入手</a> -->
+  <a class="btn btn-main btn-sm is-soon" role="link" aria-disabled="true">近日公開</a>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <img class="hero-logo" src="assets/logo-wordmark.webp" alt="iObY" width="1103" height="415">
+        <div class="label"><b>WIN 11</b> KEYBOARD LAUNCHER</div>
+        <h1>
+          <span class="l">キーボード</span>
+          <span class="l stroke">だけで、</span>
+          <span class="l"><span class="mid">いつものアプリやフォルダを</span></span>
+          <span class="l hl">すぐ開く。</span>
+        </h1>
+        <p class="lead">iObY Launcher は、Windows 向けのキーボードランチャー。ショートカットキーで検索窓を呼び出し、数文字打って Enter で開きます。名前・読み・ローマ字で探せます。</p>
+        <div class="cta">
+          <!-- TODO: Microsoft Store の製品ページ URL に差し替え。公開したら次の行をこれに戻す: <a class="btn btn-main" href="（URL）"><span class="msym" data-fallback="⬇️" aria-hidden="true">download</span>Microsoft Store で入手</a> -->
+          <a class="btn btn-main is-soon" role="link" aria-disabled="true">Microsoft Store で近日公開</a>
+          <a class="btn btn-line" href="#items">できることを見る</a>
+        </div>
+        <div class="note"><span class="bars3" aria-hidden="true"></span>無料（フル版 ￥330・買い切り）</div>
+      </div>
+
+      <div class="desk" role="img" aria-label="パソコンのデスクトップ画面で Ctrl Alt Space を押すと検索窓が出て、文字を打つと候補が出るイメージ">
+        <div class="desk-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="monitor">
+          <div class="screen">
+            <div class="wall"></div>
+            <div class="wall-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="desk-icons" aria-hidden="true">
+              <div><span class="ic"><span class="msym" data-fallback="📁">folder</span></span>仕事</div>
+              <div><span class="ic"><span class="msym" data-fallback="📁">folder</span></span>資料</div>
+              <div><span class="ic"><span class="msym" data-fallback="📄">description</span></span>メモ.txt</div>
+            </div>
+            <div class="win win2" aria-hidden="true"><i></i><b class="a"></b><b></b><b class="s"></b></div>
+            <div class="win win1" aria-hidden="true"><i></i><b></b><b></b><b class="s"></b><b></b><b class="a"></b><b class="s"></b></div>
+            <div class="launcher" id="launcher">
+              <div class="launcher-input"><span class="msym" data-fallback="🔍" aria-hidden="true">search</span><span id="typed"></span><span class="caret"></span></div>
+              <ul class="results" id="results"></ul>
+            </div>
+            <div class="taskbar" aria-hidden="true">
+              <span class="tb-apps"><span class="msym on" data-fallback="📁">folder</span><span class="msym" data-fallback="🌐">language</span><span class="msym" data-fallback="✉">mail</span><span class="msym" data-fallback="📝">edit_note</span><span class="msym" data-fallback="📅">calendar_month</span></span>
+              <span class="tb-clock">10:08</span>
+            </div>
+          </div>
+        </div>
+        <div class="stand" aria-hidden="true"><i></i><b></b></div>
+        <div class="keyrow" aria-hidden="true">
+          <div class="cap" id="k1">Ctrl</div><span class="plus">+</span>
+          <div class="cap" id="k2">Alt</div><span class="plus">+</span>
+          <div class="cap space" id="k3">Space</div>
+        </div>
+        <div class="rig-cap"><span>※ 画面はイメージです</span> ／ <span>呼び出しのキーは自由に変えられます</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span><em>名前</em>で探す</span><span><em>読み</em>で探す</span><span><em>ローマ字</em>で探す</span><span><em>アプリ</em></span><span><em>フォルダ</em></span><span><em>URL</em></span><span><em>定型文</em></span><span><em>パスワード</em></span><span><em>作業セット</em></span>
+    <span><em>名前</em>で探す</span><span><em>読み</em>で探す</span><span><em>ローマ字</em>で探す</span><span><em>アプリ</em></span><span><em>フォルダ</em></span><span><em>URL</em></span><span><em>定型文</em></span><span><em>パスワード</em></span><span><em>作業セット</em></span>
+  </div>
+</div>
+
+<!-- HOW -->
+<section>
+  <div class="wrap">
+    <div class="label"><b>01</b> HOW IT WORKS</div>
+    <div class="how-top">
+      <h2 class="h2">押して、打って、<br><span class="dim">Enter。</span></h2>
+      <figure class="snap rv"><picture><source media="(max-width:699px)" srcset="assets/app-search-sp.webp" width="720" height="672"><img src="assets/app-search.webp" alt="検索窓に「めーる」と打ち、メール署名・メールの返信・Web メールなどの候補が並んだ画面" width="1140" height="692" loading="lazy"></picture><figcaption><span class="nb">※ 実際の画面です。</span><span class="nb">表示している名前などは見本です</span></figcaption></figure>
+    </div>
+    <div class="how">
+      <div class="rv"><div class="n">1</div><h3>キーで呼び出す</h3><p>ショートカットキーで検索窓が出ます。最初は <span class="k">Ctrl+Alt+Space</span>。呼び出しのキーは自由に変えられます。</p></div>
+      <div class="rv"><div class="n">2</div><h3>数文字打つ</h3><p>名前・読み・ローマ字のどれでも探せます。</p><div class="tags"><span>名前</span><span>読み</span><span>ローマ字</span></div></div>
+      <div class="rv"><div class="n">3</div><h3>Enter で開く</h3><p>見つかったものを Enter で開きます。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ITEMS -->
+<section id="items" style="background:var(--bg-2);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)">
+  <div class="wrap">
+    <div class="label"><b>02</b> WHAT YOU CAN REGISTER</div>
+    <h2 class="h2">よく使うものは、<br><span class="dim">ぜんぶここへ。</span></h2>
+    <div class="bento">
+      <div class="b b-app rv"><span class="msym" data-fallback="🗔" aria-hidden="true">apps</span><h3>アプリ</h3><p>管理者として実行もできます。</p></div>
+      <div class="b b-folder rv"><span class="msym" data-fallback="📁" aria-hidden="true">folder</span><h3>フォルダ</h3><p>共有フォルダも登録できます。</p></div>
+      <div class="b b-url rv"><span class="msym" data-fallback="🌐" aria-hidden="true">language</span><h3>URL</h3><p>Web ページを登録できます。</p></div>
+      <div class="b b-tpl rv"><span class="msym" data-fallback="🔗" aria-hidden="true">travel_explore</span><h3>URL テンプレート</h3><p>言葉をはさんで Web ページを開けます。</p>
+        <div class="demo-q"><span class="msym" data-fallback="🔍" aria-hidden="true">search</span>地図 東京駅<span class="arrow">→ 地図サイトを開く（例）</span></div></div>
+      <div class="b b-pw rv"><span class="msym" data-fallback="🔑" aria-hidden="true">key</span><h3>パスワード</h3><p>マスターパスワードで暗号化して保管。選ぶだけでコピーできます。</p>
+        <div class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+      <div class="b b-snip rv"><span class="msym" data-fallback="📝" aria-hidden="true">text_snippet</span><h3>定型文</h3><p>選ぶだけでコピー。</p></div>
+      <div class="b b-set rv"><span class="msym" data-fallback="🗂" aria-hidden="true">stacks</span><h3>作業セット</h3><p>いくつもの項目を、まとめて開けます。</p></div>
+      <div class="b b-win rv"><span class="msym" data-fallback="⏻" aria-hidden="true">power_settings_new</span><h3>Windows の操作</h3><p>ロック・スリープ・シャットダウン・再起動・サインアウトなど。シャットダウン・再起動・サインアウトは必ず確認します。</p></div>
+    </div>
+    <div class="chips">
+      <span><span class="msym" data-fallback="⌨" aria-hidden="true">keyboard</span>項目ごとのショートカットキー</span>
+      <span><span class="msym" data-fallback="🏷" aria-hidden="true">label</span>カテゴリ</span>
+      <span><span class="msym" data-fallback="⭐" aria-hidden="true">star</span>お気に入り</span>
+      <span><span class="msym" data-fallback="🖱" aria-hidden="true">drag_pan</span>設定画面にドラッグ＆ドロップで登録</span>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+  <div class="wrap">
+    <div class="label"><b>03</b> BUILT-IN TOOLS</div>
+    <h2 class="h2">最初から、<br><span class="dim">5つの道具つき。</span></h2>
+    <div class="tools">
+      <div class="tool rv"><div class="no">01</div><span class="msym" data-fallback="🧮" aria-hidden="true">calculate</span><h3>電卓</h3><p>「=」と式を打つと、<span class="nb">その場で答え</span></p></div>
+      <div class="tool rv"><div class="no">02</div><span class="msym" data-fallback="📸" aria-hidden="true">screenshot_region</span><h3>スクリーンショット</h3><p>範囲・全画面。<span class="nb">あとから書き込みも</span></p></div>
+      <div class="tool rv"><div class="no">03</div><span class="msym" data-fallback="🎨" aria-hidden="true">colorize</span><h3>カラーピッカー</h3><p><span class="nb">画面の色を拾って、</span><span class="nb">HEX や RGB でコピー</span></p></div>
+      <div class="tool rv"><div class="no">04</div><span class="msym" data-fallback="▦" aria-hidden="true">qr_code_2</span><h3>QR コード</h3><p><span class="nb">URL や文字を QR に。</span><span class="nb">画像で保存も</span></p></div>
+      <div class="tool rv"><div class="no">05</div><span class="msym" data-fallback="🔍" aria-hidden="true">search</span><h3>Web 検索</h3><p><span class="nb">打った言葉を、そのまま</span><span class="nb">ブラウザで検索</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HANDY (dark band) -->
+<section class="band">
+  <div class="wrap">
+    <div class="label"><b>04</b> HANDY &amp; SAFE</div>
+    <h2 class="h2">奥まで、検索窓のまま。<br><span class="dim">パスワードは <span class="nb">PC の中に。</span></span></h2>
+    <div class="duo">
+      <div class="b rv"><span class="msym" data-fallback="📂" aria-hidden="true">folder_open</span><h3>フォルダの中を、検索窓のまま</h3>
+        <p>フォルダの中を検索窓のまま掘り進めて開けます。中のファイルも探せます。</p>
+        <div class="path" aria-hidden="true"><span>仕事</span><span class="msym" data-fallback="›">chevron_right</span><span>2026</span><span class="msym" data-fallback="›">chevron_right</span><span>見積書.xlsx</span></div></div>
+      <figure class="snap rv"><picture><source media="(max-width:699px)" srcset="assets/app-folder-sp.webp" width="720" height="800"><img src="assets/app-folder.webp" alt="検索窓の中で議事録フォルダを開き、中のフォルダとファイルが並んだ画面" width="1120" height="988" loading="lazy"></picture><figcaption><span class="nb">※ 実際の画面です。</span><span class="nb">表示している名前などは見本です</span></figcaption></figure>
+      <div class="b rv"><span class="msym" data-fallback="🔒" aria-hidden="true">lock</span><h3>パスワードは PC の中だけ</h3>
+        <ul>
+          <li><span class="msym" data-fallback="✔" aria-hidden="true">check</span>保管するのはお使いの PC の中だけ</li>
+          <li><span class="msym" data-fallback="✔" aria-hidden="true">check</span>コピーしたものはクリップボードの履歴に残らない</li>
+          <li><span class="msym" data-fallback="✔" aria-hidden="true">check</span>しばらくすると消える</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOOKS -->
+<section id="looks">
+  <div class="wrap">
+    <div class="label"><b>05</b> APPEARANCE</div>
+    <div class="looks">
+      <div>
+        <h2 class="h2">毎日見るから、<br><span class="dim">好きな見た目に。</span></h2>
+        <p>ライト・ダークと、6 色のアクセントカラー。</p>
+        <!-- アプリの 6 色（ioby-launcher の web/src/shared/palette.ts の ACCENTS のライト用） -->
+        <div class="sws" aria-hidden="true"><i style="background:#2D7FF9"></i><i style="background:#298341"></i><i style="background:#BF520F"></i><i style="background:#8251F5"></i><i style="background:#DB1779"></i><i style="background:#0E8073"></i></div>
+        <div class="full"><span class="pill">FULL</span><strong>フル版：好きな写真を検索窓の背景に。</strong>色の濃さ・ぼかしも調整できます。好きな色も自由に使えます。</div>
+      </div>
+      <figure class="snap rv"><picture><source media="(max-width:699px)" srcset="assets/app-background-sp.webp" width="1120" height="911"><img src="assets/app-background.webp" alt="夕焼けの山と湖の写真を背景にした検索窓の画面" width="1140" height="931" loading="lazy"></picture><figcaption><span class="nb">※ フル版の実際の画面です。</span><span class="nb">表示している名前などは見本です</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" style="background:var(--bg-2);border-top:2px solid var(--ink)">
+  <div class="wrap">
+    <div class="label"><b>06</b> PRICING</div>
+    <h2 class="h2">無料で使える。<br><span class="dim">フル版は <span class="nb">￥330 買い切り。</span></span></h2>
+    <div class="price-wrap">
+      <div class="plan rv">
+        <div class="name">FREE ／ 無料版</div>
+        <div class="amt">￥0</div>
+        <div class="per">無料で使えます</div>
+        <ul>
+          <li>登録できる項目<b>20 件まで</b></li>
+          <li>アクセントカラー<b>6 色</b></li>
+          <li class="x">検索窓の背景画像<b>×</b></li>
+          <li>そのほかの機能<b>○</b></li>
+        </ul>
+      </div>
+      <div class="plan full-plan rv">
+        <div class="stamp">買い切り<br>月額なし</div>
+        <div class="name">FULL ／ フル版</div>
+        <div class="amt">￥330</div>
+        <div class="per">アプリの中から購入</div>
+        <ul>
+          <li>登録できる項目<b>無制限</b></li>
+          <li>アクセントカラー<b>6 色＋自由な色</b></li>
+          <li>検索窓の背景画像<b>○</b></li>
+          <li>そのほかの機能<b>○</b></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="pnotes">
+      <li>20 件には、最初から入っている項目と Windows の操作は数えません。</li>
+      <li>フル版は買い切り（月額なし）です。アプリの中から購入します。</li>
+    </ul>
+
+    <div class="label" style="margin-top:100px"><b>07</b> REQUIREMENTS</div>
+    <dl class="env">
+      <div><dt>OS</dt><dd>Windows 11（64bit）</dd></div>
+      <div><dt>LANGUAGE</dt><dd>日本語・英語</dd></div>
+      <div><dt>NETWORK</dt><dd>アイコンを取るときだけ<small>アプリが通信するのは、項目のアイコンを Web サイトから取るときだけです（購入とライセンスの確認は Microsoft Store）。</small></dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="border-top:2px solid var(--ink)">
+  <div class="wrap faq-grid">
+    <div>
+      <div class="label"><b>08</b> FAQ</div>
+      <h2 class="h2">よくある<br><span class="dim">質問。</span></h2>
+    </div>
+    <div>
+      <details><summary><span class="i">01</span>無料版とフル版の違いは？<span class="msym" data-fallback="+" aria-hidden="true">add</span></summary><p>登録できる項目の数、自由な色、検索窓の背景画像です。ほかは同じです。</p></details>
+      <details><summary><span class="i">02</span>フル版にするとき、入れ直しは要りますか？<span class="msym" data-fallback="+" aria-hidden="true">add</span></summary><p>要りません。アプリの中で購入すると、そのままフル版になります。</p></details>
+      <details><summary><span class="i">03</span>パスワードはどこに保存されますか？<span class="msym" data-fallback="+" aria-hidden="true">add</span></summary><p>お使いの PC の中だけに、暗号化して保存します。マスターパスワードを忘れると取り出せません。</p></details>
+      <details><summary><span class="i">04</span>個人情報を集めていますか？<span class="msym" data-fallback="+" aria-hidden="true">add</span></summary><p>集めていません。利用状況の送信もしません。</p></details>
+      <details><summary><span class="i">05</span>ほかの PC に設定を移せますか？<span class="msym" data-fallback="+" aria-hidden="true">add</span></summary><p>設定画面の「バックアップ」で書き出し・取り込みができます。</p></details>
+      <details><summary><span class="i">06</span>呼び出しのキーは変えられますか？<span class="msym" data-fallback="+" aria-hidden="true">add</span></summary><p>設定画面の「全般」で変えられます。</p></details>
+      <details><summary><span class="i">07</span>Mac やスマホでも使えますか？<span class="msym" data-fallback="+" aria-hidden="true">add</span></summary><p>Windows 11 専用です。</p></details>
+      <details><summary><span class="i">08</span>返金はできますか？<span class="msym" data-fallback="+" aria-hidden="true">add</span></summary><p>Microsoft Store の返金手続き・規定に従います。</p></details>
+      <details><summary><span class="i">09</span>問い合わせ先は？<span class="msym" data-fallback="+" aria-hidden="true">add</span></summary><p><a class="mono" href="mailto:support@ioby.net">support@ioby.net</a> までご連絡ください。</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final band">
+  <div class="wrap">
+    <img class="final-logo" src="assets/logo-wordmark-white.webp" alt="iObY" width="1103" height="415">
+    <div class="big">キーボード<span class="stroke">だけで、</span><br><span class="hl">すぐ開く。</span></div>
+    <p class="sub">無料（フル版 ￥330・買い切り）／ <span class="nb">Windows 11（64bit）</span></p>
+    <!-- TODO: Microsoft Store の製品ページ URL に差し替え。公開したら次の行をこれに戻す: <a class="btn btn-main" href="（URL）"><span class="msym" data-fallback="⬇️" aria-hidden="true">download</span>Microsoft Store で入手</a> -->
+    <a class="btn btn-main is-soon" role="link" aria-disabled="true">Microsoft Store で近日公開</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <a href="/">iObY トップ</a>
+    <a href="/iobyclock/">iObY Clock</a>
+    <a href="/iobylauncher/privacy/">プライバシーポリシー</a>
+    <a href="/tokushoho/">特定商取引法に基づく表記</a>
+    <span class="c">© 2026 iObY</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // What the app's own search (ioby-launcher web/src/quick) returns for these inputs: icon, fallback, title, sub, badge
+  var demos=[
+    {q:"memo",items:[["edit_note","📝","メモ帳","C:\\Windows\\notepad.exe","アプリ"],["calendar_month","📅","会議メモ","C:\\Apps\\MeetingNote\\meetingnote.exe","アプリ"],["search","🔍","「memo」を Web で検索","既定のブラウザ で開く","Web検索"]]},
+    {q:"shigoto",items:[["folder","📁","仕事フォルダ","D:\\仕事","フォルダ"],["text_snippet","📝","仕事用の署名","営業部 第一課","定型文"],["stacks","🗂","始業セット","作業セット","作業セット"],["search","🔍","「shigoto」を Web で検索","既定のブラウザ で開く","Web検索"]]},
+    {q:"地図 東京駅",items:[["travel_explore","🔗","地図","「東京駅」で開く","URLテンプレート"]]},
+    {q:"=1280*1.1",items:[["calculate","🧮","= 1,408","=1280*1.1 の計算結果","計算"]]},
+    {q:"rokku",items:[["power_settings_new","⏻","画面をロック","Windows操作","Windows操作"],["lock","🔒","パスワードをロック","iObY Launcher の操作","ランチャー操作"],["search","🔍","「rokku」を Web で検索","既定のブラウザ で開く","Web検索"]]}
+  ];
+  var typed=document.getElementById("typed"),list=document.getElementById("results"),lc=document.getElementById("launcher");
+  var ks=["k1","k2","k3"].map(function(id){return document.getElementById(id)});
+  function render(d){
+    list.innerHTML="";
+    d.items.forEach(function(it,i){
+      var li=document.createElement("li");if(i===0)li.className="sel";
+      li.innerHTML='<span class="ico"><span class="msym" aria-hidden="true" data-fallback="'+it[1]+'">'+it[0]+'</span></span><span>'+it[2]+'<span class="sub">'+it[3]+'</span></span>'+(it[4]?'<span class="tag">'+it[4]+'</span>':'');
+      list.appendChild(li);setTimeout(function(){li.classList.add("show")},80*i+30);
+    });
+  }
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){lc.classList.add("open");typed.textContent=demos[0].q;render(demos[0]);list.querySelectorAll("li").forEach(function(l){l.classList.add("show")});return;}
+  function press(on){ks.forEach(function(k,i){setTimeout(function(){k.classList.toggle("down",on)},on?i*120:0)})}
+  var n=0;
+  function run(){
+    var d=demos[n%demos.length],chars=Array.from(d.q),i=0;
+    typed.textContent="";list.innerHTML="";
+    press(true);
+    setTimeout(function(){press(false);lc.classList.add("open")},560);
+    setTimeout(function tick(){
+      if(i<chars.length){typed.textContent+=chars[i++];setTimeout(tick,110);}
+      else{render(d);setTimeout(function(){lc.classList.remove("open");setTimeout(function(){n++;run()},700)},2600);}
+    },950);
+  }
+  run();
+})();
+(function(){
+  var els=document.querySelectorAll(".rv");
+  if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in")});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
+  els.forEach(function(e){io.observe(e)});
+})();
+(function(){
+  var mark=function(){try{if(!document.fonts.check('24px "Material Symbols Outlined"'))document.documentElement.classList.add("nomsym");}catch(e){document.documentElement.classList.add("nomsym");}};
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(mark);setTimeout(mark,3000);}else{document.documentElement.classList.add("nomsym");}
+})();
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ const pages = [
   paths.privacy,
   paths.tokushoho,
   paths.iobyclockPrivacy,
+  '/iobylauncher/',
   '/iobylauncher/privacy/',
 ];
 
