@@ -291,8 +291,27 @@ header nav a:hover{color:var(--blue)}
 .looks{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
 @media (max-width:900px){.looks{grid-template-columns:1fr}}
 .looks p{color:var(--ink-2)}
-.sws{display:flex;gap:10px;margin:26px 0}
-.sws i{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink)}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px 16px;align-items:center;margin:26px 0}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;padding:3px;background:var(--card)}
+.seg button{font:inherit;font-size:.85rem;font-weight:700;border:0;background:none;color:var(--ink-2);padding:6px 16px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.sws{display:flex;gap:10px;flex-basis:100%}
+.sw{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--ink);cursor:pointer;outline:2px solid transparent;outline-offset:3px;transition:transform .15s}
+.sw.on{outline-color:var(--ink)}
+.sw:hover{transform:scale(1.1)}
+.sld{display:grid;gap:6px;flex-basis:100%;order:3;max-width:420px;transition:opacity .2s}
+.sld label{display:grid;grid-template-columns:8.5em 1fr 3.4em;align-items:center;gap:12px;font-size:.85rem;font-weight:700;color:var(--ink-2)}
+.sld input{width:100%;accent-color:var(--blue);margin:0}
+.sld output{font-family:var(--font-mono);font-size:.8rem;text-align:right}
+.sld.off{opacity:.4}
+/* 05 の画面: 背景画像ありは、アプリの quick-bg.css と同じ重ね方（写真→ぼかし→パネルの色の膜→中身）で組み直す。--s は画面 1px あたりの表示の大きさ */
+.lk{position:relative;aspect-ratio:1140/931;border:2px solid var(--ink);border-radius:20px;box-shadow:var(--sh);overflow:hidden;background:var(--ink);--s:.75}
+.snap .lk img{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;background:none}
+.lk-panel{position:absolute;border-radius:calc(16px * var(--s));overflow:hidden;background:rgb(var(--prgb));isolation:isolate}
+.lk-q{position:absolute;inset:calc(1px * var(--s));overflow:hidden;border-radius:calc(15px * var(--s))}
+.lk-i{position:absolute;inset:calc(var(--b) * -2px * var(--s));background:no-repeat left top/100% auto;filter:blur(calc(var(--b) * 1px * var(--s)))}
+.lk-v{position:absolute;inset:0;background:rgba(var(--prgb),var(--v))}
+.lk[data-bg="on"] .lk-plain,.lk[data-bg="off"] .lk-wall,.lk[data-bg="off"] .lk-panel,.lk[data-bg="off"] .lk-layer{visibility:hidden}
 .full{border:2px dashed var(--ink);border-radius:16px;padding:18px 20px;font-size:.92rem;color:var(--ink-2);background:var(--card)}
 .full strong{color:var(--ink)}
 .pill{display:inline-block;font-family:var(--font-mono);font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--blue);color:#fff;margin-right:8px;vertical-align:.15em}
@@ -521,11 +540,24 @@ footer .c{margin-left:auto;font-family:var(--font-mono)}
       <div>
         <h2 class="h2">毎日見るから、<br><span class="dim">好きな見た目に。</span></h2>
         <p>ライト・ダークと、6 色のアクセントカラー。</p>
-        <!-- アプリの 6 色（ioby-launcher の web/src/shared/palette.ts の ACCENTS のライト用） -->
-        <div class="sws" aria-hidden="true"><i style="background:#2D7FF9"></i><i style="background:#298341"></i><i style="background:#BF520F"></i><i style="background:#8251F5"></i><i style="background:#DB1779"></i><i style="background:#0E8073"></i></div>
+        <!-- 押すと右の画面写真（assets/looks/<theme>-<accent>-<bg>.webp。ioby-launcher の build/make-lp-looks.mjs で撮ったもの）が差し替わる。色はアプリの 6 色（web/src/shared/palette.ts の ACCENTS） -->
+        <div class="ctrl" id="looks-ctrl">
+          <div class="seg" role="group" aria-label="テーマ"><button type="button" data-t="light" aria-pressed="false">ライト</button><button type="button" class="on" data-t="dark" aria-pressed="true">ダーク</button></div>
+          <div class="seg" role="group" aria-label="検索窓の背景画像（フル版）"><button type="button" class="on" data-b="bg" aria-pressed="true">背景画像あり</button><button type="button" data-b="plain" aria-pressed="false">なし</button></div>
+          <div class="sld" id="looks-sld">
+            <label><span>重ねる色の濃さ</span><input type="range" min="0" max="90" step="5" value="45" data-k="v"><output>45%</output></label>
+            <label><span>ぼかし</span><input type="range" min="0" max="24" step="1" value="3" data-k="b"><output>3 px</output></label>
+          </div>
+          <div class="sws" role="group" aria-label="アクセントカラー"><button type="button" class="sw on" style="background:#2D7FF9" data-a="default" data-light="#2D7FF9" data-dark="#2D7FF9" aria-label="青" aria-pressed="true"></button><button type="button" class="sw" style="background:#34A853" data-a="green" data-light="#298341" data-dark="#34A853" aria-label="緑" aria-pressed="false"></button><button type="button" class="sw" style="background:#F0813C" data-a="orange" data-light="#BF520F" data-dark="#F0813C" aria-label="オレンジ" aria-pressed="false"></button><button type="button" class="sw" style="background:#9469F7" data-a="purple" data-light="#8251F5" data-dark="#9469F7" aria-label="紫" aria-pressed="false"></button><button type="button" class="sw" style="background:#EC489A" data-a="pink" data-light="#DB1779" data-dark="#EC489A" aria-label="ピンク" aria-pressed="false"></button><button type="button" class="sw" style="background:#14B8A5" data-a="teal" data-light="#0E8073" data-dark="#14B8A5" aria-label="青緑" aria-pressed="false"></button></div>
+        </div>
         <div class="full"><span class="pill">FULL</span><strong>フル版：好きな写真を検索窓の背景に。</strong>色の濃さ・ぼかしも調整できます。好きな色も自由に使えます。</div>
       </div>
-      <figure class="snap rv"><picture><source media="(max-width:699px)" srcset="assets/app-background-sp.webp" width="1120" height="911"><img src="assets/app-background.webp" alt="夕焼けの山と湖の写真を背景にした検索窓の画面" width="1140" height="931" loading="lazy"></picture><figcaption><span class="nb">※ フル版の実際の画面です。</span><span class="nb">表示している名前などは見本です</span></figcaption></figure>
+      <figure class="snap rv"><div class="lk" id="looks-shot" role="img" aria-label="ダークの検索窓（アクセントカラー 青・背景画像あり）" data-bg="on" style="--v:.45;--b:3;--prgb:26,27,32">
+        <img class="lk-plain" src="assets/looks/dark-default-plain.webp" alt="" width="1140" height="931" loading="lazy">
+        <img class="lk-wall" src="assets/looks/dark-wall.webp" alt="" width="1140" height="931" loading="lazy">
+        <div class="lk-panel" style="left:5.2632%;top:6.3910%;width:89.4737%;height:87.1643%"><div class="lk-q"><div class="lk-i" style="background-image:url(assets/looks/dark-photo.svg)"></div><div class="lk-v"></div></div></div>
+        <img class="lk-layer" src="assets/looks/dark-default-layer.webp" alt="" width="1140" height="931" loading="lazy">
+      </div><figcaption><span class="nb">※ 実際の画面です。背景画像はフル版の機能です。</span><span class="nb">表示している名前などは見本です</span></figcaption></figure>
     </div>
   </div>
 </section>
@@ -651,6 +683,29 @@ footer .c{margin-left:auto;font-family:var(--font-mono)}
     },950);
   }
   run();
+})();
+(function(){
+  var ctrl=document.getElementById("looks-ctrl"),box=document.getElementById("looks-shot"),sld=document.getElementById("looks-sld");
+  var q=function(c){return box.querySelector(c)},s={t:"dark",a:"default",b:"bg"},warmed=false;
+  var names={light:"ライト",dark:"ダーク",bg:"背景画像あり",plain:"背景画像なし"},rgb={light:"252,252,253",dark:"26,27,32"};
+  var A=["default","green","orange","purple","pink","teal"],dir="assets/looks/";
+  function set(sel,attr,v){ctrl.querySelectorAll(sel).forEach(function(x){var on=x.getAttribute(attr)===v;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)})}
+  function fit(){box.style.setProperty("--s",box.clientWidth/760)}
+  function show(){
+    ctrl.querySelectorAll(".sw").forEach(function(x){x.style.background=x.dataset[s.t]});
+    set("[data-t]","data-t",s.t);set("[data-b]","data-b",s.b);set(".sw","data-a",s.a);
+    q(".lk-plain").src=dir+s.t+"-"+s.a+"-plain.webp";q(".lk-layer").src=dir+s.t+"-"+s.a+"-layer.webp";
+    q(".lk-wall").src=dir+s.t+"-wall.webp";q(".lk-i").style.backgroundImage="url("+dir+s.t+"-photo.svg)";
+    box.style.setProperty("--prgb",rgb[s.t]);box.dataset.bg=s.b==="bg"?"on":"off";
+    sld.classList.toggle("off",s.b!=="bg");sld.querySelectorAll("input").forEach(function(i){i.disabled=s.b!=="bg"});
+    box.setAttribute("aria-label",names[s.t]+"の検索窓（アクセントカラー "+ctrl.querySelector('.sw[data-a="'+s.a+'"]').getAttribute("aria-label")+"・"+names[s.b]+"）");
+    if(!warmed){warmed=true;["light","dark"].forEach(function(t){new Image().src=dir+t+"-wall.webp";new Image().src=dir+t+"-photo.svg";A.forEach(function(a){new Image().src=dir+t+"-"+a+"-plain.webp";new Image().src=dir+t+"-"+a+"-layer.webp"})})}
+  }
+  ctrl.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+    if(b.dataset.t)s.t=b.dataset.t;else if(b.dataset.b)s.b=b.dataset.b;else if(b.dataset.a)s.a=b.dataset.a;show();});
+  sld.addEventListener("input",function(e){var i=e.target,v=+i.value;i.nextElementSibling.textContent=i.dataset.k==="v"?v+"%":v+" px";
+    box.style.setProperty("--"+i.dataset.k,i.dataset.k==="v"?v/100:v);});
+  fit();if("ResizeObserver" in window)new ResizeObserver(fit).observe(box);else window.addEventListener("resize",fit);
 })();
 (function(){
   var els=document.querySelectorAll(".rv");
