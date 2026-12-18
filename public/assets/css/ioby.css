@@ -135,6 +135,7 @@ a.news-row:hover strong{color:var(--blue)}
 .lib-stores a{font-size:11px;color:#466f8e;text-decoration:none}
 .lib-stores a:hover{color:var(--blue)}
 .lib-stores span{margin-left:4px;color:var(--blue)}
+.lib-stores-soon{font-size:11px;color:#466f8e}
 
 /* 準備中の枠（アプリが増えたら消す） */
 .lib-soon{align-items:center;justify-content:center;text-align:center;min-height:380px;background:#fafcfd;border:1.5px dashed #cfe0ea;box-shadow:none}
