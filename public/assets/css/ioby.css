@@ -151,6 +151,7 @@ a.news-row:hover strong{color:var(--blue)}
 .lib-tile span{display:flex;flex-direction:column}
 .lib-tile strong{font-size:14px;color:var(--navy)}
 .lib-tile em{font-style:normal;font-size:11px;color:#6c8293}
+.lib-tile+.lib-tile{margin-left:-10px}
 
 @media(max-width:1050px){.lib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -161,4 +162,5 @@ a.news-row:hover strong{color:var(--blue)}
 .lib-soon{min-height:200px}
 .lib-tiles{justify-content:flex-start;margin-top:20px}
 .lib-tile{width:100%}
+.lib-tile+.lib-tile{margin-left:0}
 }
