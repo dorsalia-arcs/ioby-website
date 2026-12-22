@@ -15,6 +15,21 @@ export interface NewsItem {
 // Newest first: the top page's NEWS strip shows news[0].
 export const news: NewsItem[] = [
   {
+    slug: 'iobylauncher-release',
+    date: '2026-12-23',
+    tag: 'お知らせ',
+    title: 'iObY Launcher の Windows 版を公開しました',
+    body: [
+      'ランチャーアプリ「iObY Launcher」の Windows 版を公開しました。',
+      'Microsoft Store で 2026年12月22日から配信しています。',
+      '検索窓を呼び出し、数文字打って Enter。いつものアプリやフォルダを、すばやく開けます。無料版のほか、アプリ内で購入できるフル版（330円・買い切り）もあります。フル版では、検索窓の背景に好きな画像を設定できます。',
+    ],
+    links: [
+      { label: 'iObY Launcher のページ', href: '/iobylauncher/' },
+      { label: 'Microsoft Store', href: 'https://apps.microsoft.com/detail/9NFH398DM35R' },
+    ],
+  },
+  {
     slug: 'iobyclock-release',
     date: '2026-11-28',
     tag: 'お知らせ',

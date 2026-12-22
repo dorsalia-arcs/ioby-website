@@ -49,6 +49,7 @@ const esc = (s: string) =>
 
 const latest = news[0];
 const renewal = news.find((item) => item.slug === 'site-renewal')!;
+const clockRelease = news.find((item) => item.slug === 'iobyclock-release')!;
 const markers: [string, string][] = [
   ['%%PAGE_TOP%%', paths.home],
   ['%%PAGE_NEWS%%', paths.news],
@@ -58,6 +59,7 @@ const markers: [string, string][] = [
   ['%%PAGE_CONTACT%%', paths.contact],
   ['%%IOBYCLOCK%%', paths.iobyclock],
   ['%%NEWS_RENEWAL%%', newsPath(renewal)],
+  ['%%NEWS_IOBYCLOCK%%', newsPath(clockRelease)],
   ['%%NEWS_LATEST_URL%%', newsPath(latest)],
   ['%%NEWS_LATEST_ISO%%', latest.date],
   ['%%NEWS_LATEST_DATE%%', newsDate(latest)],
@@ -72,7 +74,7 @@ const markers: [string, string][] = [
   ['%%ADDRESS%%', company.address],
   ['%%REPRESENTATIVE%%', company.representative],
 ];
-const links = /^%%(PAGE_|IOBYCLOCK|NEWS_RENEWAL|NEWS_LATEST_URL|SITE_PRIVACY|PRIVACY|TOKUSHOHO|COMPANY_URL)/;
+const links = /^%%(PAGE_|IOBYCLOCK|NEWS_RENEWAL|NEWS_IOBYCLOCK|NEWS_LATEST_URL|SITE_PRIVACY|PRIVACY|TOKUSHOHO|COMPANY_URL)/;
 for (const [marker, value] of markers) {
   if (links.test(marker) && !/^(https:\/\/|\/)/.test(value)) throw new Error(`Link must start with https:// or /: ${value}`);
 }
